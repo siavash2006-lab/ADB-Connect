@@ -31,6 +31,7 @@ namespace ADB_Connect
         private bool _manualStopRequested;
         private bool _disposed;
 
+        public event Action<int,int>? VideoSizeChanged;
         public event Action<string>? StatusChanged;
         public event Action<string>? OutputReceived;
 
@@ -317,9 +318,12 @@ namespace ADB_Connect
 
             OutputReceived?.Invoke(line);
 
-            if (runtime != RuntimeKind.Primary || !TryParseTextureSize(line, out int width, out int height))
+            if (!TryParseTextureSize(line, out int width, out int height))
                 return;
 
+            lock (_sync) { if (!ReferenceEquals(_process, process)) return; }
+            VideoSizeChanged?.Invoke(width,height);
+            if (runtime != RuntimeKind.Primary) return;
             LaunchOptions? options;
             bool shouldSwitch = false;
             bool compatibilityMissing = false;

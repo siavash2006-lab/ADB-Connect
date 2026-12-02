@@ -53,23 +53,25 @@ public partial class Form1
         for(int i=0;i<logButtons.Length;i++) logButtons[i].SetBounds(8+i*144,265,138,28);
         label9.Location=new Point(12,18); comboBox2.SetBounds(112,14,262,24); checkBox1.Location=new Point(394,16);
         button1.SetBounds(112,48,262,30); label10.Location=new Point(12,98); label11.Location=new Point(112,98);
-        label11.AutoSize=false; label11.Size=new Size(458,42); lblScrcpyHint.SetBounds(12,152,558,60);
-        label6.Location=new Point(0,566); label6.Text="1.6.7"; linkSpadra.Location=new Point(548,566);
+        label11.AutoSize=false; label11.Size=new Size(458,42); lblScrcpyHint.Visible=false;
+        label6.Location=new Point(0,566); label6.Text="1.7.0"; linkSpadra.Location=new Point(548,566);
         btnCancelOperation.SetBounds(210,557,176,28);
         foreach(var b in new[]{btnConnect,btnInstallApk,btnStartLog,button1,btnGetProps}) b.Tag="primary";
         btnUninstall.Tag="danger"; clearDevice.Tag="danger";
         var header=new Panel{Bounds=new Rectangle(0,0,620,72)};
         header.Controls.Add(new Label{Text="ADB CONNECT",Font=new Font("Segoe UI Semibold",17F),AutoSize=true,Location=new Point(12,6)});
-        _connectionBadge=new Label{Bounds=new Rectangle(14,42,200,22)}; header.Controls.Add(_connectionBadge);
+        _connectionBadge=new Label{Bounds=new Rectangle(14,42,490,22)}; header.Controls.Add(_connectionBadge);
         components ??= new System.ComponentModel.Container();
         var tips=new ToolTip(components);
         var icon=new ThemeIconButton {Name="themeToggle",Bounds=new Rectangle(572,22,36,32),TabIndex=0};
         header.Controls.Add(icon);
         Controls.Add(header);
         InitializeUpdates(header);
+        InitializeTerminal(); InitializeTemperature();
         AppTheme.Attach(this,()=>
         {
             UpdateConnectionBadge(_operationCts!=null);
+            _terminalOutput.BorderStyle=BorderStyle.None;
             string description=AppTheme.Dark ? "Dark theme — switch to light" : "Light theme — switch to dark";
             tips.SetToolTip(icon,description);
             icon.AccessibleDescription=description;
@@ -79,7 +81,9 @@ public partial class Form1
     private void UpdateConnectionBadge(bool busy)
     {
         if(_connectionBadge==null)return;
+        SyncTemperatureDevice();
         _connectionBadge.Text=busy?"● WORKING":_isConnected?"● CONNECTED":"○ DISCONNECTED";
+        if (_isConnected && _cpuReading != null) _connectionBadge.Text += $" (CPU Temp: {_cpuReading.Celsius:0.0} °C)";
         _connectionBadge.ForeColor=busy?(AppTheme.Dark?Color.Gold:Color.SaddleBrown):_isConnected?(AppTheme.Dark?Color.Turquoise:AppTheme.Accent):AppTheme.Text;
     }
 }

@@ -66,7 +66,7 @@ public partial class Form1
         finally { _checkingUpdate = false; }
     }
 
-    private bool UpdateCanProceed() => !_closing && _operationCts == null &&
+    private bool UpdateCanProceed() => !_closing && _operationCts == null && _terminalCancellation == null &&
         _logSession is not { IsRunning: true } && !_scrcpyRunner.IsRunning &&
         _scrcpyHostForm is not { IsDisposed: false };
 

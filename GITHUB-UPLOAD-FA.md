@@ -1,26 +1,17 @@
-# انتشار ADB Connect 1.6.7 در مرورگر
+# انتشار ADB Connect 1.7.0 از مرورگر
+۱. محتوای release/v1.7.0/Source را با حفظ ساختار پوشه‌ها و فایل .gitignore در شاخهٔ انتشار بارگذاری کنید. پوشه‌های bin، obj، tmp، publish و release را وارد سورس مخزن نکنید.
+۲. تغییرات را بررسی و در main ادغام کنید. تگ v1.7.0 را از main ادغام‌شده بسازید.
+۳. انتشار پایدار با عنوان ADB Connect 1.7.0 بسازید و متن RELEASE-NOTES-1.7.0.md را در توضیحات بگذارید.
+۴. این هفت فایل را از release/v1.7.0 پیوست کنید:
+- ADB-Connect-1.7.0-x64-Setup.exe
+- ADB-Connect-1.7.0-x86-Setup.exe
+- ADB-Connect-1.7.0-x64-Portable.zip
+- ADB-Connect-1.7.0-x86-Portable.zip
+- ffmpeg-8.1.1.tar.xz
+- ffmpeg-7.1.1.tar.xz
+- SHA256SUMS.txt
 
-[English](GITHUB-UPLOAD-EN.md)
+۵. از Source code ZIP/TAR.GZ خودکار GitHub استفاده کنید. ZIP جداگانهٔ سورس برنامه لازم نیست و در فایل هش این انتشار هم درج نشده است.
+۶. نام فایل‌ها را بررسی کنید، Latest را انتخاب کنید و انتشار را انجام دهید. نام‌ها را عوض نکنید تا بروزرسان داخلی بستهٔ مناسب را پیدا کند.
 
-۱. در مخزن https://github.com/siavash2006-lab/ADB-Connect گزینهٔ Add file > Upload files را بزن. محتویات داخل release/v1.6.7/Source را با حفظ زیرپوشه‌ها بارگذاری کن؛ خود پوشهٔ بیرونی Source و فایل‌های اجرایی یا ZIP را وارد درخت کد نکن.
-
-۲. شاخهٔ release-1.6.7 بساز و پیام Commit را بگذار:
-Release 1.6.7: themes, inline properties and package fixes
-فایل .gitignore موجود را حفظ کن؛ اگر مرورگر فایل مخفی را نپذیرفت، محتوای محلی را در ویرایشگر GitHub کپی کن. حذف دوبارهٔ AdbProgressRunner.cs لازم نیست.
-
-۳. Pull Request را بررسی و در main ادغام کن. وجود AppTheme.cs، AppDialog.cs، ThemeControls.cs، Form1.Theme.cs، Form1.Properties.cs و نسخهٔ 1.6.7 پروژه را بررسی کن.
-
-۴. Release جدید با Tag برابر v1.6.7 روی main به‌روز و عنوان ADB Connect 1.6.7 بساز. متن RELEASE-NOTES-1.6.7.md را در توضیحات کپی کن.
-
-۵. این هشت فایل را از release/v1.6.7 پیوست کن؛ پیش‌نویس را ذخیره و بررسی کن، سپس به‌عنوان Latest منتشر کن. نسخهٔ 1.6.5 را تغییر نده.
-
-ADB-Connect-1.6.7-x64-Setup.exe
-ADB-Connect-1.6.7-x86-Setup.exe
-ADB-Connect-1.6.7-x64-Portable.zip
-ADB-Connect-1.6.7-x86-Portable.zip
-ADB-Connect-1.6.7-Source.zip
-ffmpeg-8.1.1.tar.xz
-ffmpeg-7.1.1.tar.xz
-SHA256SUMS.txt
-
-بسته‌ها بدون امضا هستند و این موضوع در توضیحات ذکر شده است. پس از انتشار هش فایل‌ها را با SHA256SUMS.txt مقایسه کن. سورس خودکار GitHub مربوط به Commit تگ است و Source.zip یک نسخهٔ اضافی از سورس آماده‌شده است.
+بسته‌ها امضا نشده‌اند؛ امضای دیجیتال به گواهی معتبر نیاز دارد. ساخت نصب‌کننده و هش‌ها محلی بررسی می‌شوند؛ این به معنی تست همهٔ سخت‌افزارها یا ارتقای نصبی با دسترسی مدیر سیستم نیست.

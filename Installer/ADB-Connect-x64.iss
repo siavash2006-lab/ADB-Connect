@@ -1,5 +1,5 @@
 #define MyAppName "ADB Connect"
-#define MyAppVersion "1.6.7"
+#define MyAppVersion "1.7.0"
 #define MyAppPublisher "Spadra"
 #define MyAppURL "https://spadra.ir"
 #define MyAppExeName "ADB Connect.exe"

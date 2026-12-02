@@ -7,6 +7,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="WinForms\**\*.cs" />
+    <Compile Include="..\CpuTemperatureReader.cs" Link="CpuTemperatureReader.cs" />
     <Compile Include="..\UpdateReplacement.cs" Link="UpdateReplacement.cs" />
     <Compile Include="..\UpdateService.cs" Link="UpdateService.cs" />
     <Compile Include="..\CommandRules.cs" Link="CommandRules.cs" />

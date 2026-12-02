@@ -193,11 +193,14 @@ public partial class Form1
         if (_closing) return;
         _closing = true;
         _operationCts?.Cancel();
+        _terminalCancellation?.Cancel(); _temperatureCancellation?.Cancel();
         UpdateUiByConnectionState();
         try
         {
             if (_activeOperation != null) await _activeOperation;
+            if (_terminalTask != null) await _terminalTask;
             await StopLogAsync();
+            if (_scrcpyHostForm is { IsDisposed: false }) await _scrcpyHostForm.FinishForOwnerAsync();
             await _scrcpyRunner.StopAsync();
         }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex); }
