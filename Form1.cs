@@ -89,6 +89,10 @@ namespace ADB_Connect
                 ckbAllApp.Enabled = ckbSystemApps.Enabled = ckbUserApps.Enabled = false;
             }
             btnExportLog.Enabled = !busy && _lastLogFile != null;
+            _terminalStop.Enabled = _terminalCancellation != null && !_closing;
+            comboBox1.Enabled &= _terminalCancellation == null;
+            btnConnect.Enabled &= _terminalCancellation == null; btnDisconnect.Enabled &= _terminalCancellation == null;
+            btnCheckDevice.Enabled &= _terminalCancellation == null; btnRefreshScrcpyDevices.Enabled &= _terminalCancellation == null;
             UpdateConnectionBadge(busy);
             UpdatePropertyActions(busy);
 

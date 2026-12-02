@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.6.7')
+param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.7.0', [switch]$SkipArchive)
 $ErrorActionPreference = 'Stop'
 $release = Join-Path $PSScriptRoot "release\v$Version"
 $stage = Join-Path $release 'Source'
@@ -30,6 +30,7 @@ $manifest = foreach ($file in ($files | Sort-Object FullName)) {
     "{0} *{1}" -f (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $relative
 }
 [IO.File]::WriteAllLines((Join-Path $stage 'SOURCE-MANIFEST.sha256'), $manifest, [Text.Encoding]::UTF8)
+if ($SkipArchive) { Write-Host "Clean source tree ready: $stage"; return }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = Join-Path $release "ADB-Connect-$Version-Source.zip"
 if (Test-Path -LiteralPath $zip) { throw "Source archive already exists: $zip" }

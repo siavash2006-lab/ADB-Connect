@@ -5,6 +5,8 @@ English and Persian versions are provided below. Historical assessments and fix 
 | Topic | English | فارسی |
 | --- | --- | --- |
 | Update behavior | [English](UPDATE-1.6.7-EN.md) | [فارسی](UPDATE-1.6.7-FA.md) |
+| 1.7.0 feature guide | [English](UPDATE-1.7.0-EN.md) | [فارسی](UPDATE-1.7.0-FA.md) |
+| Release 1.7.0 | [English](RELEASE-NOTES-1.7.0.md) | [فارسی](RELEASE-NOTES-1.7.0-FA.md) |
 | Release 1.6.7 | [English](RELEASE-NOTES-1.6.7.md) | [فارسی](RELEASE-NOTES-1.6.7-FA.md) |
 | Release 1.6.6 | [English](RELEASE-NOTES-1.6.6.md) | [فارسی](RELEASE-NOTES-1.6.6-FA.md) |
 | UI design history | [English](UI-PREVIEW-EN.md) | [فارسی](UI-PREVIEW-FA.md) |

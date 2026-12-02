@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.6.7')
+    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.7.0')
 )
 
 $ErrorActionPreference = 'Stop'

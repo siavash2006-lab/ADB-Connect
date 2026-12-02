@@ -1,9 +1,10 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '1.6.7',
+    [string]$Version = '1.7.0',
 
-    [switch]$AllowUnsigned
+    [switch]$AllowUnsigned,
+    [switch]$IncludeSourceArchive
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,7 +50,7 @@ foreach ($architecture in @('x64', 'x86')) {
 }
 
 & (Join-Path $PSScriptRoot 'Download-Release-Sources.ps1') -ReleaseDirectory $releasePath
-if (-not (Test-Path -LiteralPath (Join-Path $releasePath "ADB-Connect-$Version-Source.zip"))) {
+if ($IncludeSourceArchive -and -not (Test-Path -LiteralPath (Join-Path $releasePath "ADB-Connect-$Version-Source.zip"))) {
     & (Join-Path $PSScriptRoot 'Create-Source-Package.ps1') -Version $Version
 }
 & (Join-Path $PSScriptRoot 'Create-SHA256SUMS.ps1') -ReleaseDirectory $releasePath

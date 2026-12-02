@@ -27,6 +27,7 @@ if (args.Length > 0 && args[0] == "child")
 
 await UpdateServiceChecks.RunAsync();
 ReplacementChecks.Run();
+await TemperatureChecks.Run();
 int checks = 0;
 void Check(bool condition, string name)
 {

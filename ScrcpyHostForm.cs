@@ -7,7 +7,7 @@ namespace ADB_Connect
     /// Hosts the native scrcpy window inside a WinForms panel and captures only
     /// the visible video area by using the Windows desktop framebuffer.
     /// </summary>
-    public sealed class ScrcpyHostForm : Form
+    public sealed partial class ScrcpyHostForm : Form
     {
         private const int GwlStyle = -16;
         private const long WsChild = 0x40000000L;
@@ -36,6 +36,7 @@ namespace ADB_Connect
         private readonly Panel _videoPanel = new();
         private readonly System.Windows.Forms.Timer _windowTimer = new();
 
+        private Size? _videoSize;
         private IntPtr _scrcpyWindow;
         private bool _embedding;
         private bool _stopInProgress;
@@ -88,6 +89,8 @@ namespace ADB_Connect
             _windowTimer.Tick += WindowTimer_Tick;
             _runner.StatusChanged += Runner_StatusChanged;
             _toolbar.Padding = new Padding(8, 5, 8, 5);
+            InitializeRecording();
+            _runner.VideoSizeChanged += VideoSizeChanged;
             AppTheme.Attach(this);
         }
 
@@ -186,6 +189,11 @@ namespace ADB_Connect
             }
         }
 
+        private void VideoSizeChanged(int width,int height)
+        {
+            if(IsDisposed||!IsHandleCreated)return;
+            BeginInvoke(new Action(()=>{if(!IsDisposed)_videoSize=new Size(width,height);}));
+        }
         private void ResizeEmbeddedWindow()
         {
             if (_scrcpyWindow == IntPtr.Zero || !IsWindow(_scrcpyWindow))
@@ -217,22 +225,7 @@ namespace ADB_Connect
                 Activate();
                 await Task.Delay(150);
 
-                Rectangle captureArea = _videoPanel.RectangleToScreen(_videoPanel.ClientRectangle);
-                if (captureArea.Width <= 0 || captureArea.Height <= 0)
-                    throw new InvalidOperationException("The scrcpy display area has an invalid size.");
-
-                using var bitmap = new Bitmap(
-                    captureArea.Width,
-                    captureArea.Height,
-                    System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-                using (Graphics graphics = Graphics.FromImage(bitmap))
-                {
-                    graphics.CopyFromScreen(
-                        captureArea.Location,
-                        Point.Empty,
-                        captureArea.Size,
-                        CopyPixelOperation.SourceCopy);
-                }
+                using var bitmap = CaptureVisibleFrame();
 
                 string picturesFolder = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
                 if (string.IsNullOrWhiteSpace(picturesFolder) || !Directory.Exists(picturesFolder))
@@ -245,7 +238,7 @@ namespace ADB_Connect
                     DefaultExt = "png",
                     AddExtension = true,
                     OverwritePrompt = true,
-                    InitialDirectory = picturesFolder,
+                    InitialDirectory = CapturePreferences.LastFolder("screenshot"),
                     FileName = $"ADB_Screenshot_{DateTime.Now:yyyyMMdd_HHmmss}.png"
                 };
 
@@ -256,6 +249,7 @@ namespace ADB_Connect
                 }
 
                 bitmap.Save(saveDialog.FileName, ImageFormat.Png);
+                CapturePreferences.Remember("screenshot",saveDialog.FileName);
                 _statusLabel.Text = $"Saved: {Path.GetFileName(saveDialog.FileName)}";
                 AppDialog.Show(
                     this,
@@ -304,13 +298,15 @@ namespace ADB_Connect
                 else if (status.StartsWith("Stopped", StringComparison.OrdinalIgnoreCase) &&
                          !_stopInProgress)
                 {
-                    _allowClose = true;
-                    Close();
+                    await StopAndCloseAsync();
                 }
             }));
         }
 
-        private async Task StopAndCloseAsync()
+        private Task? _stopTask;
+        internal Task FinishForOwnerAsync() => StopAndCloseAsync();
+        private Task StopAndCloseAsync() => _stopTask ??= StopAndCloseCoreAsync();
+        private async Task StopAndCloseCoreAsync()
         {
             if (_stopInProgress)
                 return;
@@ -322,6 +318,8 @@ namespace ADB_Connect
 
             try
             {
+                await StopRecordingAsync();
+                await SavePendingRecordingAsync();
                 await _runner.StopAsync();
             }
             finally
@@ -334,7 +332,7 @@ namespace ADB_Connect
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            if (!_allowClose && _runner.IsRunning)
+            if (!_allowClose && (_runner.IsRunning || _recording != null || _frameTask is { IsCompleted: false } || _finishingRecording))
             {
                 e.Cancel = true;
                 _ = StopAndCloseAsync();
@@ -343,6 +341,7 @@ namespace ADB_Connect
 
             _windowTimer.Stop();
             _runner.StatusChanged -= Runner_StatusChanged;
+            _runner.VideoSizeChanged -= VideoSizeChanged;
             base.OnFormClosing(e);
         }
 

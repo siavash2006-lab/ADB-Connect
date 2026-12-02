@@ -9,10 +9,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>img\icon.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
-    <Version>1.6.7</Version>
-    <FileVersion>1.6.7.0</FileVersion>
-    <AssemblyVersion>1.6.7.0</AssemblyVersion>
-    <InformationalVersion>1.6.7</InformationalVersion>
+    <Version>1.7.0</Version>
+    <FileVersion>1.7.0.0</FileVersion>
+    <AssemblyVersion>1.7.0.0</AssemblyVersion>
+    <InformationalVersion>1.7.0</InformationalVersion>
     <Product>ADB Connect</Product>
     <Company>Spadra</Company>
     <Authors>Spadra</Authors>
@@ -24,8 +24,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="tests\**\*.cs;release\**\*.cs;publish\**\*.cs" />
-    <EmbeddedResource Remove="tests\**\*;release\**\*;publish\**\*" />
+    <Compile Remove="tests\**\*.cs;release\**\*.cs;publish\**\*.cs;tmp\**\*.cs" />
+    <EmbeddedResource Remove="tests\**\*;release\**\*;publish\**\*;tmp\**\*" />
     <None Remove="tests\bin\**\*;tests\obj\**\*" />
     <Content Include="platform-tools\adb.exe;platform-tools\AdbWinApi.dll;platform-tools\AdbWinUsbApi.dll;platform-tools\NOTICE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

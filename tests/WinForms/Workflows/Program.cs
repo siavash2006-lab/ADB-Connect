@@ -12,6 +12,7 @@ internal static class Program
     [STAThread] static void Main()
     {
         ApplicationConfiguration.Initialize();
+        FeatureChecks.Run();
         using var pair = new PairDeviceForm("192.168.1.10");
         Advance(pair);
         Check(!Field<bool>(pair, "_secondStep") && Field<Label>(pair, "_error").Text.Length > 0, "connection port required before next step");

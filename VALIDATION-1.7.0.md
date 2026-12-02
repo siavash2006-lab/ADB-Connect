@@ -1,0 +1,12 @@
+# Validation — 1.7.0
+- Self-contained x64/x86 build and installer compilation.
+- Existing command/process/log, update HTTP and replacement regression checks.
+- CPU parsing: Realtek, labelled sysfs/hwmon, current HAL, rejection of unrelated/stale/invalid samples; per-device discovery/cache/backoff tests.
+- Geometry: landscape and portrait content rectangles exclude window margins.
+- AVI: RIFF/index verification, JPEG frame decoding; independent FFmpeg/PyAV decoding of a 20-frame, 160x90, 10-fps, 2-second sample.
+- Recording lifecycle: host shutdown waits for an in-flight frame and finalizes the AVI.
+- Console: prompt typing/Enter, history, protected transcript, preservation of pending input when output arrives.
+- Fake-ADB integration: stdout/stderr arrive while running; selected device is preserved; cancellation and subsequent command work.
+- Light/dark UI rendering checked; TV hint absent.
+- Release asset SHA-256 verification.
+- Not claimed: exhaustive real-TV/vendor tests, native 32-bit Windows, clean/elevated installer upgrade, full PTY compatibility or background/audio recording.
