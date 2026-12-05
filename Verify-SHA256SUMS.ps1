@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 if ([string]::IsNullOrWhiteSpace($ChecksumFile)) {
-    $ChecksumFile = Join-Path $PSScriptRoot 'release\v1.7.0\SHA256SUMS.txt'
+    $ChecksumFile = Join-Path $PSScriptRoot 'release\v1.8.0\SHA256SUMS.txt'
 }
 
 $checksumPath = [System.IO.Path]::GetFullPath($ChecksumFile)
@@ -53,3 +53,4 @@ if ($failed) {
 }
 
 Write-Host 'All SHA-256 checksums are valid.'
+

@@ -12,6 +12,7 @@ internal static class Program
     [STAThread] static void Main()
     {
         ApplicationConfiguration.Initialize();
+        SerialChecks.Run();
         FeatureChecks.Run();
         using var pair = new PairDeviceForm("192.168.1.10");
         Advance(pair);

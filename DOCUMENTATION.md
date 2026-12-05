@@ -1,9 +1,11 @@
 # Documentation / مستندات
 
-English and Persian versions are provided below. Historical assessments and fix notes describe their original point in time; the current 1.6.7 release includes the pairing wizard, in-place updater and UI improvements.
+English and Persian versions are provided below. Historical assessments and fix notes describe their original point in time; the current 1.8.0 release adds serial COM sessions and a detachable Terminal window.
 
 | Topic | English | فارسی |
 | --- | --- | --- |
+| Serial terminal 1.8.0 | [English](SERIAL-TERMINAL-EN.md) | [فارسی](SERIAL-TERMINAL-FA.md) |
+| Release 1.8.0 | [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.8.0-FA.md) |
 | Update behavior | [English](UPDATE-1.6.7-EN.md) | [فارسی](UPDATE-1.6.7-FA.md) |
 | 1.7.0 feature guide | [English](UPDATE-1.7.0-EN.md) | [فارسی](UPDATE-1.7.0-FA.md) |
 | Release 1.7.0 | [English](RELEASE-NOTES-1.7.0.md) | [فارسی](RELEASE-NOTES-1.7.0-FA.md) |
@@ -20,3 +22,4 @@ English and Persian versions are provided below. Historical assessments and fix 
 | GitHub browser upload | [English](GITHUB-UPLOAD-EN.md) | [فارسی](GITHUB-UPLOAD-FA.md) |
 
 Existing English references: [README](README.md), [changelog](CHANGELOG-1.6.5.md), [validation](VALIDATION-1.6.5.md), [scrcpy integration](SCRCPY_INTEGRATION.md), [signing](SIGNING.md), [third-party notices](THIRD_PARTY_NOTICES.md).
+

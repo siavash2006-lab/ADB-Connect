@@ -54,7 +54,7 @@ public partial class Form1
         label9.Location=new Point(12,18); comboBox2.SetBounds(112,14,262,24); checkBox1.Location=new Point(394,16);
         button1.SetBounds(112,48,262,30); label10.Location=new Point(12,98); label11.Location=new Point(112,98);
         label11.AutoSize=false; label11.Size=new Size(458,42); lblScrcpyHint.Visible=false;
-        label6.Location=new Point(0,566); label6.Text="1.7.0"; linkSpadra.Location=new Point(548,566);
+        label6.Location=new Point(0,566); label6.Text="1.8.0"; linkSpadra.Location=new Point(548,566);
         btnCancelOperation.SetBounds(210,557,176,28);
         foreach(var b in new[]{btnConnect,btnInstallApk,btnStartLog,button1,btnGetProps}) b.Tag="primary";
         btnUninstall.Tag="danger"; clearDevice.Tag="danger";
@@ -71,7 +71,7 @@ public partial class Form1
         AppTheme.Attach(this,()=>
         {
             UpdateConnectionBadge(_operationCts!=null);
-            _terminalOutput.BorderStyle=BorderStyle.None;
+            _terminalOutput.BorderStyle=BorderStyle.None; _serialOutput.BorderStyle=BorderStyle.None; _serialOutput.RefreshTheme();
             string description=AppTheme.Dark ? "Dark theme — switch to light" : "Light theme — switch to dark";
             tips.SetToolTip(icon,description);
             icon.AccessibleDescription=description;
@@ -87,3 +87,4 @@ public partial class Form1
         _connectionBadge.ForeColor=busy?(AppTheme.Dark?Color.Gold:Color.SaddleBrown):_isConnected?(AppTheme.Dark?Color.Turquoise:AppTheme.Accent):AppTheme.Text;
     }
 }
+

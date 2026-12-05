@@ -191,7 +191,10 @@ public partial class Form1
         e.Cancel = true;
         base.OnFormClosing(e);
         if (_closing) return;
+        if ((SerialActive || _terminalCancellation != null) &&
+            AppDialog.Show(TerminalOwner, "A terminal session is active. Disconnect and exit?", "Exit ADB Connect", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         _closing = true;
+        if (_terminalWindow != null) SaveTerminalBounds(_terminalWindow);
         _operationCts?.Cancel();
         _terminalCancellation?.Cancel(); _temperatureCancellation?.Cancel();
         UpdateUiByConnectionState();
@@ -199,6 +202,7 @@ public partial class Form1
         {
             if (_activeOperation != null) await _activeOperation;
             if (_terminalTask != null) await _terminalTask;
+            await DisconnectSerialAsync();
             await StopLogAsync();
             if (_scrcpyHostForm is { IsDisposed: false }) await _scrcpyHostForm.FinishForOwnerAsync();
             await _scrcpyRunner.StopAsync();
@@ -207,3 +211,4 @@ public partial class Form1
         finally { _allowClose = true; Close(); }
     }
 }
+

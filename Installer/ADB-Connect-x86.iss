@@ -1,5 +1,5 @@
 #define MyAppName "ADB Connect"
-#define MyAppVersion "1.7.0"
+#define MyAppVersion "1.8.0"
 #define MyAppPublisher "Spadra"
 #define MyAppURL "https://spadra.ir"
 #define MyAppExeName "ADB Connect.exe"
@@ -50,3 +50,4 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+

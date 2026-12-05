@@ -66,7 +66,7 @@ public partial class Form1
         finally { _checkingUpdate = false; }
     }
 
-    private bool UpdateCanProceed() => !_closing && _operationCts == null && _terminalCancellation == null &&
+    private bool UpdateCanProceed() => !_closing && _operationCts == null && _terminalCancellation == null && !SerialActive &&
         _logSession is not { IsRunning: true } && !_scrcpyRunner.IsRunning &&
         _scrcpyHostForm is not { IsDisposed: false };
 
@@ -123,3 +123,4 @@ public partial class Form1
         finally { _handlingUpdate = false; if (!IsDisposed && !_closing) Enabled = true; }
     }
 }
+
