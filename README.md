@@ -12,14 +12,18 @@ It integrates scrcpy for interactive screen mirroring and remote control.
 
 - Repository: <https://github.com/siavash2006-lab/ADB-Connect>
 - Project website: <https://spadra.ir>
-- Current version: **1.7.0**
+- Current version: **1.8.0**
 
 Spadra is the personal project name used by the owner of ADB Connect. It is not
 presented as a registered company or separate legal entity.
 
-Release notes: [English](RELEASE-NOTES-1.7.0.md) | [فارسی](RELEASE-NOTES-1.7.0-FA.md).
+Release notes: [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.8.0-FA.md).
 
 ## Features
+
+- Interactive serial COM terminal with saved profiles, configurable line endings and raw RX logging.
+- Detachable, resizable Terminal window; closing it returns the same session to the main tab.
+- Basic ANSI colors/cursor handling, pause display and text search. Full-screen terminal emulation is not included.
 
 - TV video recording (Record / Save), active-image screenshots and remembered screenshot folder.
 - Inline Terminal commands with history and live output.
@@ -108,7 +112,7 @@ Publish-x64.cmd
 Publish-x86.cmd
 ```
 
-The scripts create self-contained outputs under `publish/v1.7.0/x64` and `publish/v1.7.0/x86`,
+The scripts create self-contained outputs under `publish/v1.8.0/x64` and `publish/v1.8.0/x86`,
 copy the license files for the installed .NET version and fail if a required
 runtime or notice file is missing.
 
@@ -128,7 +132,7 @@ After publishing:
 
 The final script creates x64/x86 portable ZIPs, copies the signed installers,
 downloads and verifies the corresponding FFmpeg sources, and generates
-`SHA256SUMS.txt` under `release/v1.7.0`.
+`SHA256SUMS.txt` under `release/v1.8.0`.
 
 Application source can use GitHub's automatic release-tag ZIP/TAR.GZ. A separate curated source archive is optional: pass -IncludeSourceArchive when packaging, or run Create-Source-Package.ps1 explicitly.
 
@@ -167,4 +171,5 @@ by Google, Genymobile or Microsoft.
 
 ## Validation
 
-See [1.7.0 validation](VALIDATION-1.7.0.md), [release notes](RELEASE-NOTES-1.7.0.md) and the historical [1.6.5 changelog](CHANGELOG-1.6.5.md) and [Persian test guide](TEST-1.6.5-FA.md). Run `dotnet run --project tests/RegressionTests.csproj` for local regression checks without Android devices. Raw Logcat files are saved under `%LOCALAPPDATA%\ADB Connect\Logs`; Keyword filtering affects display only. Package filtering limits capture to the PID selected at Start. Clear View does not erase the device buffer. Local `Build-Installers.ps1` builds are unsigned unless `-RequireSigned` and `-SignCommand` are supplied.
+See [1.8.0 validation](VALIDATION-1.8.0.md), [release notes](RELEASE-NOTES-1.8.0.md) and the historical [1.6.5 changelog](CHANGELOG-1.6.5.md) and [Persian test guide](TEST-1.6.5-FA.md). Run `dotnet run --project tests/RegressionTests.csproj` for local regression checks without Android devices. Raw Logcat files are saved under `%LOCALAPPDATA%\ADB Connect\Logs`; Keyword filtering affects display only. Package filtering limits capture to the PID selected at Start. Clear View does not erase the device buffer. Local `Build-Installers.ps1` builds are unsigned unless `-RequireSigned` and `-SignCommand` are supplied.
+

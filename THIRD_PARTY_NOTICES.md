@@ -77,3 +77,9 @@ project owner is distributed under the repository's Apache License 2.0.
 ADB Connect is independent. References to Android, ADB, scrcpy, .NET, Google,
 Genymobile and Microsoft identify compatible tools and technologies only. No
 affiliation, sponsorship or endorsement is claimed.
+
+## System.IO.Ports
+Serial communication uses Microsoft's System.IO.Ports 10.0.0 NuGet package (MIT).
+Source: https://github.com/dotnet/dotnet/tree/b0f34d51fccc69fd334253924abd8d6853fad7aa
+License: LICENSES/dotnet-MIT.txt
+Package notices: LICENSES/System.IO.Ports-THIRD-PARTY-NOTICES.txt

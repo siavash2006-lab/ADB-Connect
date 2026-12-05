@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.7.0')
+    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.8.0')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,3 +43,4 @@ foreach ($source in $sources) {
 
     Write-Host "Downloaded and verified: $($source.Name)"
 }
+

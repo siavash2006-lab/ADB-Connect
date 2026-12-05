@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '1.7.0',
+    [string]$Version = '1.8.0',
 
     [switch]$AllowUnsigned,
     [switch]$IncludeSourceArchive
@@ -58,3 +58,4 @@ if ($AllowUnsigned) {
     Write-Warning 'The release contains unsigned executables. Windows will display Unknown Publisher.'
 }
 Write-Host "Release packages are ready in: $releasePath"
+

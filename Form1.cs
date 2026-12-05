@@ -83,7 +83,7 @@ namespace ADB_Connect
             if (busy)
             {
                 foreach (var control in AllControls(this))
-                    if (control is Button && control != btnStopLog && control != btnCancelOperation && control != btnClearLog)
+                    if (control is Button && control != btnStopLog && control != btnCancelOperation && control != btnClearLog && !AppTheme.Descendants(_terminalWorkspace).Contains(control))
                         control.Enabled = false;
                 comboBox1.Enabled = comboBox2.Enabled = checkBox1.Enabled = false;
                 ckbAllApp.Enabled = ckbSystemApps.Enabled = ckbUserApps.Enabled = false;
@@ -95,6 +95,7 @@ namespace ADB_Connect
             btnCheckDevice.Enabled &= _terminalCancellation == null; btnRefreshScrcpyDevices.Enabled &= _terminalCancellation == null;
             UpdateConnectionBadge(busy);
             UpdatePropertyActions(busy);
+            UpdateTerminalControls();
 
 
         }
@@ -1182,3 +1183,4 @@ namespace ADB_Connect
         }
     }
 }
+

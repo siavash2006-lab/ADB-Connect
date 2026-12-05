@@ -34,38 +34,24 @@ public partial class Form1
     private Task? _terminalTask;
     private void InitializeTerminal()
     {
-        var page=new TabPage("Terminal");tabControl1.TabPages.Add(page);tabControl1.ItemSize=new Size(116,32);
-        _terminalMode.Items.AddRange(new object[]{"Shell","ADB"});_terminalMode.SelectedIndex=0;
-        _terminalMode.SelectedIndexChanged+=(_,_)=>{if(_terminalCancellation==null)_terminalOutput.ChangePrompt(_terminalMode.SelectedIndex==0?"shell> ":"adb> ");};
-        _terminalMode.SetBounds(8,10,90,26);
-        _terminalOutput.SetBounds(8,48,570,250);
-        _terminalStop.SetBounds(8,308,90,28);
-        var clear=new Button{Text="Clear",Bounds=new Rectangle(106,308,90,28)};
-        var save=new Button{Text="Save output…",Bounds=new Rectangle(204,308,130,28)};
-        page.Controls.AddRange(new Control[]{_terminalMode,_terminalOutput,_terminalStop,clear,save});
+        BuildTerminalWorkspace();
         _terminalOutput.CommandSubmitted+=StartTerminal;
         _terminalOutput.CancelRequested+=()=>_terminalCancellation?.Cancel();
         _terminalOutput.BeginInput();
         _terminalStop.Click+=(_,_)=>_terminalCancellation?.Cancel();
-        clear.Click+=(_,_)=>{while(_terminalPending.TryDequeue(out _)){}_terminalOutput.ClearConsole();};
-        save.Click+=(_,_)=>{
-            using var dialog=new SaveFileDialog{Filter="Text (*.txt)|*.txt",FileName="ADB-Terminal.txt"};
-            if(dialog.ShowDialog(this)==DialogResult.OK)
-                try{File.WriteAllText(dialog.FileName,_terminalOutput.Text,Encoding.UTF8);}
-                catch(Exception ex){AppDialog.Show(this,ex.Message,"Save output");}
-        };
         var flush=new System.Windows.Forms.Timer(components!){Interval=100};
         flush.Tick+=(_,_)=>{
             var batch=new StringBuilder();
             while(batch.Length<24000&&_terminalPending.TryDequeue(out var text))batch.Append(text);
             if(batch.Length>0)_terminalOutput.AppendOutput(batch.ToString());
+            FlushSerial();
         };
         flush.Start();
         Disposed+=(_,_)=>_terminalCancellation?.Cancel();
     }
     private void StartTerminal(string input)
     {
-        if(_terminalCancellation!=null||_closing||_operationCts!=null){TerminalText("Finish the current operation first.\r\n");_terminalOutput.BeginInput();return;}
+        if(_terminalCancellation!=null||_closing||_operationCts!=null||_handlingUpdate){TerminalText("Finish the current operation first.\r\n");_terminalOutput.BeginInput();return;}
         if(!_isConnected||string.IsNullOrEmpty(_connectedSerial)){TerminalText("Select a connected device first.\r\n");_terminalOutput.BeginInput();return;}
         input=input.Trim();if(input.Length==0){_terminalOutput.BeginInput();return;}
         try
@@ -86,7 +72,7 @@ public partial class Form1
     }
     private async Task RunTerminalAsync(string[] arguments,CancellationTokenSource cancellation)
     {
-        UpdateUiByConnectionState();_terminalMode.Enabled=false;_terminalStop.Enabled=true;
+        UpdateUiByConnectionState();UpdateTerminalControls();
         try
         {
             using var process=new Process{StartInfo=ProcessExecutor.Create(AdbRunner.AdbPath,arguments)};
@@ -106,7 +92,8 @@ public partial class Form1
         finally
         {
             _terminalCancellation=null;cancellation.Dispose();
-            if(!IsDisposed&&!_closing){_terminalMode.Enabled=true;_terminalStop.Enabled=false;UpdateUiByConnectionState();_terminalOutput.BeginInput();}
+            if(!IsDisposed&&!_closing){UpdateUiByConnectionState();_terminalOutput.BeginInput();}
         }
     }
 }
+

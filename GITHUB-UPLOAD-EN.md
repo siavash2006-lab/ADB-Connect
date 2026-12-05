@@ -1,12 +1,12 @@
-# Publish ADB Connect 1.7.0 through GitHub
-1. Upload the contents of release/v1.7.0/Source to a release branch, preserving folders and .gitignore. Do not upload bin, obj, tmp, publish or release output directories into the code tree.
-2. Review and merge into main. Create tag v1.7.0 from the merged main commit.
-3. Create a stable release named ADB Connect 1.7.0 and paste RELEASE-NOTES-1.7.0.md.
-4. Upload these seven files from release/v1.7.0:
-   - ADB-Connect-1.7.0-x64-Setup.exe
-   - ADB-Connect-1.7.0-x86-Setup.exe
-   - ADB-Connect-1.7.0-x64-Portable.zip
-   - ADB-Connect-1.7.0-x86-Portable.zip
+# Publish ADB Connect 1.8.0 through GitHub
+1. Upload the contents of release/v1.8.0/Source to a release branch, preserving folders and .gitignore. Do not upload bin, obj, tmp, publish or release output directories into the code tree.
+2. Review and merge into main. Create tag v1.8.0 from the merged main commit.
+3. Create a stable release named ADB Connect 1.8.0 and paste RELEASE-NOTES-1.8.0.md.
+4. Upload these seven files from release/v1.8.0:
+   - ADB-Connect-1.8.0-x64-Setup.exe
+   - ADB-Connect-1.8.0-x86-Setup.exe
+   - ADB-Connect-1.8.0-x64-Portable.zip
+   - ADB-Connect-1.8.0-x86-Portable.zip
    - ffmpeg-8.1.1.tar.xz
    - ffmpeg-7.1.1.tar.xz
    - SHA256SUMS.txt
@@ -14,3 +14,4 @@
 6. Verify all upload names, select Latest (not Pre-release), and publish. Keep names unchanged so the in-app updater can select the right package.
 
 Builds are unsigned; signing needs a valid code-signing certificate. Installer creation and checksums are verified locally, but do not imply a full hardware or elevated-upgrade test matrix.
+
