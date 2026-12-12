@@ -3,6 +3,7 @@ bin/
 obj/
 publish/
 release/
+tmp/
 Installer/Output/
 
 platform-tools/*
