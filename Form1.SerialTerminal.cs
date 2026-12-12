@@ -25,7 +25,7 @@ public partial class Form1
     private SerialSettings _serialSettings = new();
     private List<SerialSettings> _serialProfiles = new();
     private bool _serialBusy, _serialDisconnecting;
-    private bool SerialMode => _terminalMode.SelectedIndex == 2;
+    private bool SerialMode => _connectionMode.SelectedIndex == 1;
     private bool SerialActive => _serialBusy || _serialSession != null;
     private static string TerminalBoundsFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ADB Connect", "terminal-window.json");
 
@@ -34,7 +34,7 @@ public partial class Form1
     {
         _terminalPage = new("Terminal"); tabControl1.TabPages.Add(_terminalPage); tabControl1.ItemSize = new(116, 32);
         _terminalPage.Controls.Add(_terminalWorkspace);
-        _terminalMode.Items.AddRange(new object[] { "ADB Shell", "ADB Command", "Serial" }); _terminalMode.Width = 138;
+        _terminalMode.Items.AddRange(new object[] { "Shell", "ADB" }); _terminalMode.Width = 138;
         var top = TerminalRow(34); top.Controls.AddRange(new Control[] { _terminalMode, _terminalDetach });
         _serialBaud.Items.AddRange(new object[] { "9600", "19200", "38400", "57600", "115200", "230400", "460800", "921600", "1500000" });
         _serialBar = TerminalRow(34);
@@ -78,7 +78,7 @@ public partial class Form1
             if (at < 0) at = console.Find(findText.Text, 0, RichTextBoxFinds.None);
             if (at >= 0) { console.Focus(); console.ScrollToCaret(); }
         };
-        _terminalDetach.Click += (_, _) => { if (_terminalWindow == null) DetachTerminal(); else DockTerminal(); };
+        _terminalDetach.Click += async (_, _) => { if (SerialMode && !_temperatureTask.IsCompleted) await _temperatureTask; if (_terminalWindow == null) DetachTerminal(); else DockTerminal(); };
         _serialPause.CheckedChanged += (_, _) => { _serialOutput.Paused = _serialPause.Checked; _serialOutput.Render(); };
         _serialRefresh.Click += (_, _) => RefreshSerialPorts();
         _serialConnect.Click += async (_, _) => { if (_serialSession != null) await DisconnectSerialAsync(); else await ConnectSerialAsync(); };
@@ -150,7 +150,11 @@ public partial class Form1
             if (existing < 0) _serialProfiles.Insert(0, settings with { }); else { _serialProfiles.RemoveAt(existing); _serialProfiles.Insert(0, settings with { }); }
             try { SerialProfiles.Save(_serialProfiles); PopulateSerialProfiles(); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { System.Diagnostics.Trace.WriteLine(ex.Message); }
-            _serialBusy = false; UpdateTerminalControls(); _serialOutput.Focus();
+            _serialShell = new SerialShell(session, settings); _serialDevice = new SerialDevice(_serialShell);
+            _serialPendingInput = false;
+            _selectedApps.Clear(); _appVersions.Clear(); _allPackagesList.Clear(); ApplyFilter();
+            _connectedSerial = settings.Port; _isConnected = true;
+            _serialBusy = false; UpdateUiByConnectionState(); _serialOutput.Focus();
             _ = ObserveSerialAsync(session);
         }
         catch (Exception ex)
@@ -164,20 +168,30 @@ public partial class Form1
     {
         await session.Completion;
         if (_closing || IsDisposed || _serialSession != session || _serialDisconnecting) return;
-        FlushSerial(); _serialSession = null; _serialOutput.Connected = false; UpdateTerminalControls();
+        FlushSerial(); _serialShell?.Dispose(); _serialShell = null; _serialDevice = null;
+        _serialSession = null; _serialOutput.Connected = false; _isConnected = false; _connectedSerial = null; UpdateUiByConnectionState();
         if (session.Error != null) AppDialog.Show(TerminalOwner, session.Error, "Serial disconnected");
     }
     private async Task DisconnectSerialAsync()
     {
         var session = _serialSession; if (session == null) return;
+        await StopSerialLogAsync();
         _serialDisconnecting = true; _serialBusy = true; _serialOutput.Connected = false; UpdateTerminalControls();
         await session.StopAsync(); FlushSerial();
+        _serialShell?.Dispose(); _serialShell = null; _serialDevice = null; _isConnected = false; _connectedSerial = null;
         _serialSession = null; _serialBusy = _serialDisconnecting = false;
-        if (!IsDisposed) UpdateTerminalControls();
+        if (!IsDisposed) UpdateUiByConnectionState();
     }
     private void SendSerialInput(string text)
     {
+        if (text.Length == 0) return;
+        if (text == "\x03" && SerialLogRunning) { _serialLogCancellation?.Cancel(); return; }
+        if (text == "\x03" && _canCancelOperation) { _operationCts?.Cancel(); return; }
+        if (_operationCts != null || _serialShell?.Busy == true || SerialLogRunning)
+        { _terminalStatus.Text = "Finish or stop the active device operation before typing."; return; }
         if (_serialSession?.Send(_serialSettings.TextEncoding.GetBytes(text)) != true) { _terminalStatus.Text = "Serial input buffer full or disconnected. Input was not sent."; return; }
+        _serialShell?.ManualInput();
+        _serialPendingInput = text == "\x03" || text.EndsWith('\r') || text.EndsWith('\n') ? false : true;
         if (_serialSettings.LocalEcho) _serialOutput.Receive(SerialConsole.EchoText(text));
     }
     private void FlushSerial()
@@ -192,15 +206,19 @@ public partial class Form1
     private void UpdateTerminalControls()
     {
         bool serial = SerialMode, locked = SerialActive;
-        _terminalMode.Enabled = !_closing && _terminalCancellation == null && !locked;
+        _terminalMode.Enabled = !SerialMode && !_closing && _terminalCancellation == null && !locked;
         _terminalStop.Enabled = !_closing && _terminalCancellation != null;
         _terminalStop.Visible = !serial;
         _serialConnect.Text = _serialSession != null && !_serialBusy ? "Disconnect" : _serialBusy ? "Wait…" : "Connect";
-        _serialConnect.Enabled = !_closing && !_serialBusy;
-        foreach (Control c in new Control[] { _serialPort, _serialBaud, _serialRefresh, _serialProfile, _serialSettingsButton, _serialLog }) c.Enabled = !_closing && !locked;
+        _serialConnect.Enabled = !_closing && !_serialBusy && _operationCts == null;
+        foreach (Control c in new Control[] { _serialPort, _serialBaud, _serialRefresh, _serialProfile, _serialSettingsButton, _serialLog }) c.Enabled = !_closing && !locked && _operationCts == null;
         _terminalDetach.Enabled = !_closing;
+        _serialOutput.Enabled = !SerialMode || (_operationCts == null && !_temperatureBusy);
         if (serial) _terminalStatus.Text = _serialSession != null && !_serialBusy ? $"Serial · {_serialSettings.Port} · {_serialSettings.Baud} · Connected" : _serialBusy ? "Serial · Please wait…" : "Serial · Disconnected";
         else _terminalStatus.Text = _terminalCancellation != null ? "ADB · Running" : "ADB terminal";
+        if (serial && _serialShell is { Synchronized: false }) _terminalStatus.Text = "Serial · Shell response unconfirmed — return to the prompt and reconnect";
+        else if (serial && SerialLogRunning) _terminalStatus.Text = "Serial · Logcat running (Ctrl+C or Stop Log to stop)";
+        else if (serial && _operationCts != null) _terminalStatus.Text = "Serial · Running device operation…";
     }
     private void DetachTerminal()
     {
@@ -243,3 +261,5 @@ public partial class Form1
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 }
+
+

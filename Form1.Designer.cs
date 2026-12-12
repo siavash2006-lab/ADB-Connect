@@ -71,7 +71,7 @@ namespace ADB_Connect
             ckbSystemApps = new CheckBox();
             ckbAllApp = new CheckBox();
             btnUninstall = new Button();
-            checkedListBox1 = new CheckedListBox();
+            checkedListBox1 = new DataGridView();
             btnPackageList = new Button();
             btnInstallApk = new Button();
             tabPage3 = new TabPage();
@@ -603,12 +603,9 @@ namespace ADB_Connect
             // 
             // checkedListBox1
             // 
-            checkedListBox1.FormattingEnabled = true;
             checkedListBox1.Location = new Point(9, 85);
             checkedListBox1.Name = "checkedListBox1";
-            checkedListBox1.ScrollAlwaysVisible = true;
             checkedListBox1.Size = new Size(357, 166);
-            checkedListBox1.Sorted = true;
             checkedListBox1.TabIndex = 17;
             // 
             // btnPackageList
@@ -1067,7 +1064,7 @@ namespace ADB_Connect
         private CheckBox ckbSystemApps;
         private CheckBox ckbAllApp;
         private Button btnUninstall;
-        private CheckedListBox checkedListBox1;
+        private DataGridView checkedListBox1;
         private Button btnPackageList;
         private Button btnInstallApk;
         private TabPage tabPage3;
@@ -1101,3 +1098,4 @@ namespace ADB_Connect
         private Label lblScrcpyHint;
     }
 }
+

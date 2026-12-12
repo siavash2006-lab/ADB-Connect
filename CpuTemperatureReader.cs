@@ -11,6 +11,7 @@ internal sealed class CpuTemperatureReader
     }
     private readonly Dictionary<string,string> _methods = new();
     private readonly Dictionary<string,DateTime> _retry = new();
+    internal void Reset(string? identity) { if (identity != null) { _methods.Remove(identity); _retry.Remove(identity); } }
     internal static readonly string[] Methods = { "sysfs","hwmon","thermalservice","realtek" };
     private static readonly Dictionary<string,string> Commands = new()
     {
@@ -27,6 +28,7 @@ internal sealed class CpuTemperatureReader
         {
             token.ThrowIfCancellationRequested();
             var r=await _run(serial,Commands[method],token);
+            token.ThrowIfCancellationRequested();
             var reading=r.exitCode==0 ? Parse(method,r.stdout) : null;
             if(reading!=null) { _methods[serial]=method; _retry.Remove(serial); return reading; }
             if (method == preferred) { _methods.Remove(serial); return null; }

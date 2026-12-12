@@ -12,6 +12,7 @@ public partial class Form1
     };
     private readonly Button _copyProperty = new() { Text = "Copy", Enabled = false };
     private readonly Button _saveProperty = new() { Text = "Save…", Enabled = false };
+    private readonly Button _clearProperty = new() { Text = "Clear" };
     private bool _hasPropertyResult;
 
     private void InitializePropertyResults()
@@ -19,9 +20,11 @@ public partial class Form1
         _propertyHeading.SetBounds(8, 247, 570, 18);
         _propertyHeading.Text = "Select a property to view its value here.";
         _propertyValue.SetBounds(8, 269, 570, 76);
-        _copyProperty.SetBounds(390, 210, 90, 28);
-        _saveProperty.SetBounds(488, 210, 90, 28);
-        tabPage1.Controls.AddRange(new Control[] { _propertyHeading, _propertyValue, _copyProperty, _saveProperty });
+        btnGetProps.Width = 282;
+        _copyProperty.SetBounds(298, 210, 88, 28);
+        _saveProperty.SetBounds(394, 210, 88, 28); _clearProperty.SetBounds(490, 210, 88, 28);
+        tabPage1.Controls.AddRange(new Control[] { _propertyHeading, _propertyValue, _copyProperty, _saveProperty, _clearProperty });
+        _clearProperty.Click += (_, _) => { _propertyValue.Clear(); _propertyHeading.Text = "Select a property to view its value here."; _hasPropertyResult = false; UpdatePropertyActions(_operationCts != null); };
         _copyProperty.Click += (_, _) =>
         {
             try { if (_hasPropertyResult) Clipboard.SetText(_propertyValue.Text); }
@@ -50,12 +53,20 @@ public partial class Form1
             try
             {
                 if (!_isConnected) { _propertyHeading.Text = "Connect a device before reading properties."; return; }
-                var result = await RunAdbAsync(command, 30000);
+                var result = SerialMode
+                    ? await ReadSerialPropertyAsync(command)
+                    : await RunAdbAsync(command, 30000);
                 ShowPropertyResult(title, device, result.exitCode == 0 ? result.stdout : result.stderr + "\n" + result.stdout, result.exitCode != 0);
             }
             catch (OperationCanceledException) { _propertyHeading.Text = "Property read cancelled."; }
             catch (Exception ex) { ShowPropertyResult(title, device, ex.Message, true); }
         });
+    }
+
+    private async Task<(int exitCode, string stdout, string stderr)> ReadSerialPropertyAsync(string command)
+    {
+        var result = await RequireSerialDevice().Property(command.StartsWith("shell ") ? command[6..] : command, OperationToken);
+        return (result.Code, result.Output, "");
     }
 
     private void ShowPropertyResult(string title, string device, string value, bool failed)

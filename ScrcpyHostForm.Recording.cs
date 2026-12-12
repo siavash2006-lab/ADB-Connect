@@ -17,8 +17,9 @@ public sealed partial class ScrcpyHostForm
     private void InitializeRecording()
     {
         _toolbar.Items.Insert(1,_btnRecord);
-        _btnRecord.ToolTipText="Record visible video only (AVI, no audio). Keep this window uncovered.";
-        _toolbar.ShowItemToolTips=true;
+        _btnRecord.AutoToolTip=false; _btnRecord.ToolTipText="";
+        _btnRecord.Enabled=false;
+        _toolbar.ShowItemToolTips=false;
         _btnRecord.Click+=async (_,_)=>{
             if(_recording!=null){await StopRecordingAsync();await SavePendingRecordingAsync();return;}
             if(_recordingNeedsSave){await SavePendingRecordingAsync();return;}
@@ -38,6 +39,13 @@ public sealed partial class ScrcpyHostForm
         };
         _recordTimer.Tick+=(_,_)=>CaptureRecordingFrame();
         Disposed+=(_,_)=>_recordTimer.Dispose();
+    }
+    private void UpdateCaptureControls()
+    {
+        if (IsDisposed) return;
+        bool ready = !_stopInProgress && _scrcpyWindow != IntPtr.Zero && IsWindow(_scrcpyWindow) && _videoSize is { Width: > 0, Height: > 0 };
+        _btnScreenshot.Enabled = ready && _recording == null && !_finishingRecording;
+        _btnRecord.Enabled = !_stopInProgress && !_finishingRecording && _saveRecordingTask is not { IsCompleted: false } && (_recordingNeedsSave || ready);
     }
     private Rectangle CaptureRectangle()
     {
@@ -104,7 +112,7 @@ public sealed partial class ScrcpyHostForm
             }
         }
         catch(Exception ex){if(!IsDisposed)AppDialog.Show(this,ex.Message,"Finalize recording");}
-        finally{_recordClock.Stop();_previousFrame=null;_btnRecord.Text=_recordingNeedsSave?"Save":"Record";_btnRecord.Enabled=!_stopInProgress;_btnScreenshot.Enabled=!_stopInProgress&&_scrcpyWindow!=IntPtr.Zero;_finishingRecording=false;}
+        finally{_recordClock.Stop();_previousFrame=null;_btnRecord.Text=_recordingNeedsSave?"Save":"Record";_finishingRecording=false;UpdateCaptureControls();}
     }
     private Task? _saveRecordingTask;
     private Task SavePendingRecordingAsync() => _saveRecordingTask is { IsCompleted: false } ? _saveRecordingTask : (_saveRecordingTask = SavePendingRecordingCoreAsync());
@@ -135,3 +143,4 @@ public sealed partial class ScrcpyHostForm
         catch(Exception ex){AppDialog.Show(this,ex.Message+"\nThe recording is retained at:\n"+_recordFile,"Save recording");}
         finally{_btnRecord.Enabled=!_stopInProgress;}
     }}
+

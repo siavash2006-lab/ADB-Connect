@@ -89,14 +89,15 @@ internal static class SerialChecks
         using var form = new Form1();
         T Field<T>(string n) => (T)typeof(Form1).GetField(n, Flags)!.GetValue(form)!;
         void Call(string n) => typeof(Form1).GetMethod(n, Flags)!.Invoke(form, null);
-        var mode = Field<ComboBox>("_terminalMode"); mode.SelectedIndex = 2;
+        var global = Field<ComboBox>("_connectionMode"); global.SelectedIndex = 1;
+        var mode = Field<ComboBox>("_terminalMode");
         using (var settingsWindow = new SerialSettingsDialog(new SerialSettings { Port = "COM99" }))
         {
             settingsWindow.Show(); Application.DoEvents();
             Check(settingsWindow.Controls[0].Controls.OfType<Button>().All(b => b.Bottom <= settingsWindow.Controls[0].ClientSize.Height), "serial settings buttons fit within dialog");
             settingsWindow.Hide();
         }
-        Check(mode.Enabled && Field<Button>("_serialConnect").Enabled, "Serial is usable without any ADB connection");
+        Check(!mode.Enabled && mode.Items.Count == 1 && mode.Text == "Shell" && Field<Button>("_serialConnect").Enabled, "Global Serial uses only Shell without any ADB connection");
         var surface = Field<SerialConsole>("_serialOutput");
         surface.Receive("boot\r\n\x1b[32mSerial ready\x1b[0m\r\nlogin: ");
         string before = surface.Transcript;
@@ -126,3 +127,4 @@ internal static class SerialChecks
         finally { session.StopAsync().GetAwaiter().GetResult(); typeof(Form1).GetField("_serialSession", Flags)!.SetValue(form, null); AppTheme.SetMode(ThemeMode.System, false); }
     }
 }
+

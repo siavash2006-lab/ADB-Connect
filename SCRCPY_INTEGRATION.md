@@ -73,7 +73,7 @@ After publishing, compile the matching Inno Setup script in `Installer`.
 2. Press **Refresh** in the fixed Active Device panel and select the TV serial.
 3. Open **TV Control**, keep Original selected and press **Start Control**.
 4. On a normal device, verify that the primary runtime remains active.
-5. On a device affected by the scrcpy 4.0 low-resolution regression, verify that the
+5. On a device affected by the primary scrcpy low-resolution regression, verify that the
    log reports the expected and received sizes, then starts the compatibility runtime.
 6. For devices that require a fixed maximum size, select `1056 (TV Compatibility)`.
 7. Verify that scrcpy is embedded in the new host form and accepts mouse and keyboard input.
@@ -100,3 +100,5 @@ Device selector and selects the new device when its endpoint is listed by ADB.
 Both port fields are TextBox controls with a five-character limit. Keyboard input and
 pasted content are restricted to digits, and submission validates the range 1-65535.
 The pairing-code TextBox is likewise limited to exactly six numeric characters.
+
+Current primary runtime is scrcpy 5.1. Its --version and --help outputs were checked for both architectures; real-device embedding/capture across vendor firmware remains a hardware test requirement.

@@ -73,6 +73,7 @@ namespace ADB_Connect
             _toolbar.Items.Add(_statusLabel);
 
             _btnScreenshot.Enabled = false;
+            _btnScreenshot.AutoToolTip = _btnStop.AutoToolTip = false;
             _btnScreenshot.Click += BtnScreenshot_Click;
 
             _btnStop.Click += BtnStop_Click;
@@ -128,7 +129,8 @@ namespace ADB_Connect
             if (_scrcpyWindow == IntPtr.Zero || !IsWindow(_scrcpyWindow))
             {
                 _scrcpyWindow = IntPtr.Zero;
-                _btnScreenshot.Enabled = false;
+                _videoSize = null;
+                UpdateCaptureControls();
 
                 if (_runner.IsRunning)
                     await EmbedCurrentScrcpyWindowAsync();
@@ -180,8 +182,9 @@ namespace ADB_Connect
                     SwpNoZOrder | SwpNoActivate | SwpFrameChanged);
 
                 _scrcpyWindow = window;
-                _btnScreenshot.Enabled = true;
-                _statusLabel.Text = "Ready";
+                _videoSize = _runner.CurrentVideoSize;
+                UpdateCaptureControls();
+                _statusLabel.Text = _videoSize == null ? "Waiting for video..." : "Ready";
             }
             finally
             {
@@ -192,7 +195,13 @@ namespace ADB_Connect
         private void VideoSizeChanged(int width,int height)
         {
             if(IsDisposed||!IsHandleCreated)return;
-            BeginInvoke(new Action(()=>{if(!IsDisposed)_videoSize=new Size(width,height);}));
+            BeginInvoke(new Action(()=>
+            {
+                if (IsDisposed) return;
+                _videoSize = _runner.CurrentVideoSize;
+                UpdateCaptureControls();
+                if (_videoSize != null && _recording == null && !_stopInProgress) _statusLabel.Text = "Ready";
+            }));
         }
         private void ResizeEmbeddedWindow()
         {
@@ -270,7 +279,7 @@ namespace ADB_Connect
             }
             finally
             {
-                _btnScreenshot.Enabled = _scrcpyWindow != IntPtr.Zero && IsWindow(_scrcpyWindow);
+                UpdateCaptureControls();
             }
         }
 

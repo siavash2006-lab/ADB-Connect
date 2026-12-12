@@ -43,7 +43,7 @@ public partial class Form1
         for(int i=0;i<appButtons.Length;i++) appButtons[i].SetBounds(8+i*115,10,109,28);
         ckbAllApp.Location=new Point(8,46); ckbSystemApps.Location=new Point(82,46); ckbUserApps.Location=new Point(174,46);
         txbSearchPackages.SetBounds(8,72,570,25); txbSearchPackages.PlaceholderText="Search package name…";
-        checkedListBox1.SetBounds(8,104,570,194); checkedListBox1.IntegralHeight=false; pbLoading.SetBounds(548,45,24,24);
+        checkedListBox1.SetBounds(8,104,570,194); pbLoading.SetBounds(548,45,24,24);
         btnStartLog.SetBounds(8,10,110,28); btnStopLog.SetBounds(126,10,110,28); label3.Location=new Point(326,16); txtLineLimitation.SetBounds(444,13,134,24);
         label3.Text="Line limit:"; label4.Text="Keyword:"; label5.Text="Package:";
         label4.Location=new Point(8,51); txtFilter.SetBounds(74,47,206,24); label5.Location=new Point(292,51); txtPackageFilter.SetBounds(362,47,216,24);
@@ -51,10 +51,11 @@ public partial class Form1
         var clearDevice=tabPage3.Controls.OfType<Button>().Single(b=>b.Text=="Clear Device...");
         var logButtons=new[]{btnExportLog,btnBugreport,clearDevice,btnClearLog};
         for(int i=0;i<logButtons.Length;i++) logButtons[i].SetBounds(8+i*144,265,138,28);
+        InitializeAppTable();
         label9.Location=new Point(12,18); comboBox2.SetBounds(112,14,262,24); checkBox1.Location=new Point(394,16);
         button1.SetBounds(112,48,262,30); label10.Location=new Point(12,98); label11.Location=new Point(112,98);
         label11.AutoSize=false; label11.Size=new Size(458,42); lblScrcpyHint.Visible=false;
-        label6.Location=new Point(0,566); label6.Text="1.8.0"; linkSpadra.Location=new Point(548,566);
+        label6.Location=new Point(0,566); label6.Text="1.10.1"; linkSpadra.Location=new Point(548,566);
         btnCancelOperation.SetBounds(210,557,176,28);
         foreach(var b in new[]{btnConnect,btnInstallApk,btnStartLog,button1,btnGetProps}) b.Tag="primary";
         btnUninstall.Tag="danger"; clearDevice.Tag="danger";
@@ -67,7 +68,7 @@ public partial class Form1
         header.Controls.Add(icon);
         Controls.Add(header);
         InitializeUpdates(header);
-        InitializeTerminal(); InitializeTemperature();
+        InitializeTerminal(); InitializeGlobalConnection(); InitializeTemperature();
         AppTheme.Attach(this,()=>
         {
             UpdateConnectionBadge(_operationCts!=null);
@@ -83,8 +84,15 @@ public partial class Form1
         if(_connectionBadge==null)return;
         SyncTemperatureDevice();
         _connectionBadge.Text=busy?"● WORKING":_isConnected?"● CONNECTED":"○ DISCONNECTED";
-        if (_isConnected && _cpuReading != null) _connectionBadge.Text += $" (CPU Temp: {_cpuReading.Celsius:0.0} °C)";
+        _connectionBadge.Text += SerialMode ? " · SERIAL" : " · NETWORK";
+        if (_isConnected && _cpuReading != null) _connectionBadge.Text += $"\n(CPU Temp: {_cpuReading.Celsius:0.0} °C)";
         _connectionBadge.ForeColor=busy?(AppTheme.Dark?Color.Gold:Color.SaddleBrown):_isConnected?(AppTheme.Dark?Color.Turquoise:AppTheme.Accent):AppTheme.Text;
     }
 }
+
+
+
+
+
+
 

@@ -6,7 +6,7 @@ internal static class CapturePreferences
     {
         try { string folder=File.ReadAllText(FilePath(kind)).Trim(); if(Directory.Exists(folder))return folder; }
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){}
-        return Environment.GetFolderPath(kind=="screenshot"?Environment.SpecialFolder.MyPictures:Environment.SpecialFolder.MyVideos);
+        return kind switch { "screenshot" => Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "recording" => Environment.GetFolderPath(Environment.SpecialFolder.MyVideos), _ => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads") };
     }
     internal static void Remember(string kind,string file)
     {
