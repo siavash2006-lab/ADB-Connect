@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.8.0')
+    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.10.1')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,4 +26,6 @@ $lines = foreach ($file in $files) {
 $outputPath = Join-Path $releasePath 'SHA256SUMS.txt'
 [System.IO.File]::WriteAllLines($outputPath, $lines, [System.Text.Encoding]::ASCII)
 Write-Host "Created: $outputPath"
+
+
 

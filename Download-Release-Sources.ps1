@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.8.0')
+    [string]$ReleaseDirectory = (Join-Path $PSScriptRoot 'release\v1.10.1')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -8,9 +8,9 @@ New-Item -ItemType Directory -Path $ReleaseDirectory -Force | Out-Null
 
 $sources = @(
     @{
-        Name = 'ffmpeg-8.1.1.tar.xz'
-        Url = 'https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz'
-        Sha256 = 'b6863adde98898f42602017462871b5f6333e65aec803fdd7a6308639c52edf3'
+        Name = 'ffmpeg-9.1.tar.xz'
+        Url = 'https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz'
+        Sha256 = '1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433'
     },
     @{
         Name = 'ffmpeg-7.1.1.tar.xz'
@@ -43,4 +43,7 @@ foreach ($source in $sources) {
 
     Write-Host "Downloaded and verified: $($source.Name)"
 }
+
+
+
 

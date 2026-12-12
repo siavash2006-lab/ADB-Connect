@@ -13,6 +13,8 @@ internal static class Program
     {
         ApplicationConfiguration.Initialize();
         SerialChecks.Run();
+        SerialAutomationChecks.Run();
+        MetadataFilesChecks.Run();
         FeatureChecks.Run();
         using var pair = new PairDeviceForm("192.168.1.10");
         Advance(pair);
@@ -50,7 +52,9 @@ internal static class Program
         combo.Focus();
         SendMessage(combo.Handle, 0x100, (IntPtr)0x28, IntPtr.Zero);
         Check(combo.SelectedIndex == 1, "custom dropdown retains keyboard selection");
+        comboHost.Activate(); comboHost.BringToFront(); combo.Focus(); Application.DoEvents();
         combo.DroppedDown = true; Application.DoEvents();
+        if (!combo.DroppedDown) { comboHost.Activate(); combo.Focus(); combo.DroppedDown = true; Application.DoEvents(); }
         Check(combo.DroppedDown, "custom dropdown opens native list");
         combo.DroppedDown = false;
         var getStyle = typeof(Control).GetMethod("GetStyle", BindingFlags.NonPublic | BindingFlags.Instance)!;

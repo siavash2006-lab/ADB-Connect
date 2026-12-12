@@ -80,6 +80,15 @@ internal sealed class SerialSession
     internal int DroppedChunks;
     internal bool IsRunning => !Completion.IsCompleted;
     internal Task Opened => _opened.Task;
+    internal event Action<string>? Received;
+    internal volatile bool SuppressDisplay;
+    private volatile bool _writing;
+    internal bool HasPendingSend => _writing || !_outgoing.IsEmpty;
+    internal void Interrupt()
+    {
+        while (_outgoing.TryDequeue(out _)) { }
+        Send(new byte[] { 3 });
+    }
     internal SerialSession(SerialSettings settings, string? logPath = null, Func<ISerialConnection>? factory = null)
     {
         settings.Validate();
@@ -103,14 +112,21 @@ internal sealed class SerialSession
             var bytes = new byte[4096]; var chars = new char[8192]; var decoder = settings.TextEncoding.GetDecoder();
             while (!_stop.IsCancellationRequested)
             {
-                if (_outgoing.TryDequeue(out var outgoing)) port.Write(outgoing);
+                if (_outgoing.TryDequeue(out var outgoing))
+                { _writing = true; try { port.Write(outgoing); } finally { _writing = false; } }
                 try
                 {
                     int count = port.Read(bytes);
                     if (count == 0) continue;
                     log?.Write(bytes, 0, count); log?.Flush(); // Raw RX is independent of display/pause/history limits.
                     int length = decoder.GetChars(bytes, 0, count, chars, 0, false);
-                    if (length > 0) _incoming.Enqueue(new string(chars, 0, length));
+                    if (length > 0)
+                    {
+                        string text = new(chars, 0, length);
+                        bool suppress = SuppressDisplay;
+                        Received?.Invoke(text);
+                        if (!suppress) _incoming.Enqueue(text);
+                    }
                     while (_incoming.Count > 256 && _incoming.TryDequeue(out _)) Interlocked.Increment(ref DroppedChunks);
                 }
                 catch (TimeoutException) { }

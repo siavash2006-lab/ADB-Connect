@@ -95,7 +95,9 @@ namespace ADB_Connect
             btnCheckDevice.Enabled &= _terminalCancellation == null; btnRefreshScrcpyDevices.Enabled &= _terminalCancellation == null;
             UpdateConnectionBadge(busy);
             UpdatePropertyActions(busy);
-            UpdateTerminalControls();
+            UpdateTerminalControls(); UpdateConnectionControls(busy);
+            _sendFile.Enabled = _isConnected && !busy && !SerialLogRunning;
+            _batchApps.Enabled = _isConnected && !busy && !SerialLogRunning;
 
 
         }
@@ -103,6 +105,12 @@ namespace ADB_Connect
         private async Task<(int exitCode, string stdout, string stderr)> RunAdbAsync(string args, int timeoutMs = 20000)
         {
             string trimmed = args.TrimStart();
+            if ((_operationCts != null && _operationViaSerial) || SerialMode)
+            {
+                if (trimmed.StartsWith("shell ")) return await RunSerialDeviceAsync(TerminalCommand.Parse(trimmed), timeoutMs);
+                if (trimmed.StartsWith("reboot")) return await RunSerialDeviceAsync(trimmed.Split(' ', StringSplitOptions.RemoveEmptyEntries), timeoutMs);
+                throw new InvalidOperationException("This operation requires a network ADB connection.");
+            }
             bool host = trimmed == "devices" || trimmed.StartsWith("devices ") ||
                 trimmed == "start-server" || trimmed == "kill-server" ||
                 trimmed == "disconnect" || trimmed.StartsWith("disconnect ") || trimmed.StartsWith("connect ");
@@ -122,7 +130,8 @@ namespace ADB_Connect
         {
             
             UpdateUiByConnectionState();
-            checkedListBox1.Items.Clear();
+            checkedListBox1.Rows.Clear();
+            _selectedApps.Clear(); _batchApps.Text = _batchApps.Checked ? "Batch (0)" : "Batch actions";
             _allPackagesList.Clear();
 
             var result = await RunDeviceAsync(CommandRules.PackageListArguments(_packages ?? "packages"));
@@ -134,7 +143,12 @@ namespace ADB_Connect
 
             // Store the reference package list. / ذخیره پکیج‌ها در لیست مرجع
             _allPackagesList = CommandRules.InstalledPackages(result.stdout);
+            _appOperationStatus.Text = _allPackagesList.Count == 0 ? "No installed packages reported for user 0 with this filter." : $"{_allPackagesList.Count} packages reported for user 0.";
 
+            _selectedApps.IntersectWith(_allPackagesList);
+            bool wasCancellable = _canCancelOperation; _canCancelOperation = true; UpdateUiByConnectionState();
+            try { await LoadAppVersionsAsync(); }
+            finally { _canCancelOperation = wasCancellable; UpdateUiByConnectionState(); }
             // Apply the current search filter to the list. / اعمال فیلتر جست‌وجوی فعلی
             ApplyFilter();
 
@@ -146,19 +160,7 @@ namespace ADB_Connect
         {
             string searchTerm = txbSearchPackages.Text.ToLower().Trim();
 
-            checkedListBox1.BeginUpdate();
-            checkedListBox1.Items.Clear();
-
-            // Filter the reference list by search text. / فیلتر کردن لیست مرجع بر اساس متن جست‌وجو
-            var filteredList = _allPackagesList
-                .Where(pkg => pkg.ToLower().Contains(searchTerm))
-                .ToList();
-
-            foreach (var pkg in filteredList)
-            {
-                checkedListBox1.Items.Add(pkg, false);
-            }
-            checkedListBox1.EndUpdate();
+            FillAppTable();
         }
 
         private void AppendLog(string message, Color color)
@@ -198,6 +200,8 @@ namespace ADB_Connect
             var sb = new StringBuilder();
             for (int i = 0; i < 100 && _logQueue.TryDequeue(out var message); i++) sb.AppendLine(message);
             string filter = txtFilter.Text.Trim(); // UI access stays on the UI thread.
+            for (int i = 0; i < 500 && _serialLogDisplay.TryDequeue(out var serialLine); i++)
+                if (filter.Length == 0 || serialLine.Contains(filter, StringComparison.OrdinalIgnoreCase)) sb.AppendLine(serialLine);
             for (int i = 0; i < 500 && _logSession != null && _logSession.TryRead(out var line); i++)
                 if (filter.Length == 0 || line!.Contains(filter, StringComparison.OrdinalIgnoreCase)) sb.AppendLine(line);
             if (sb.Length == 0) return;
@@ -221,6 +225,7 @@ namespace ADB_Connect
             _logFlushTimer.Interval = 80; // Display update interval in milliseconds. / فاصله به‌روزرسانی نمایش به میلی‌ثانیه
             _logFlushTimer.Tick += (_, __) => FlushLogToRtb();
             _logFlushTimer.Start();
+            Disposed += (_, _) => _logFlushTimer.Dispose();
 
             comboBox1.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBox2.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -313,11 +318,11 @@ namespace ADB_Connect
 
         private void comboBox1_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (_updatingDeviceSelection || _operationCts != null) return;
+            if (SerialMode || _updatingDeviceSelection || _operationCts != null) return;
 
             if (comboBox1.SelectedItem is string serial && !string.IsNullOrWhiteSpace(serial))
             {
-                if (_connectedSerial != serial) { _allPackagesList.Clear(); ApplyFilter(); }
+                if (_connectedSerial != serial) { _selectedApps.Clear(); _appVersions.Clear(); _allPackagesList.Clear(); ApplyFilter(); }
                 _connectedSerial = serial;
                 _isConnected = true;
                 label11.Text = $"Active: {serial}";
@@ -334,6 +339,7 @@ namespace ADB_Connect
 
         private async Task RefreshScrcpyDevicesAsync()
         {
+            if (SerialMode) { RefreshSerialPorts(); return; }
             btnRefreshScrcpyDevices.Enabled = false;
             label11.Text = "Checking devices...";
 
@@ -354,7 +360,7 @@ namespace ADB_Connect
             }
             catch (Exception ex)
             {
-                _isConnected = false;
+                if (!SerialMode) _isConnected = false;
                 OperationToken.ThrowIfCancellationRequested();
                 label11.Text = "Device check failed";
                 throw new InvalidOperationException("Device check failed: " + ex.Message, ex);
@@ -377,6 +383,7 @@ namespace ADB_Connect
         {
             await RunUiOperationAsync(async () =>
             {
+            if (SerialMode) throw new InvalidOperationException("Pairing is only available for network ADB connections.");
             string defaultIp = txtIp.Text.Trim();
             if (defaultIp.Count(c => c == ':') == 1)
                 defaultIp = defaultIp.Split(':')[0];
@@ -437,7 +444,7 @@ namespace ADB_Connect
                 }
 
                 _connectedSerial = dialog.ConnectionEndpoint;
-                _allPackagesList.Clear(); ApplyFilter();
+                _selectedApps.Clear(); _appVersions.Clear(); _allPackagesList.Clear(); ApplyFilter();
                 await RefreshScrcpyDevicesAsync();
                 if (!_isConnected) throw new InvalidOperationException("Pairing succeeded, but the device is not online/authorized.");
 
@@ -620,7 +627,7 @@ namespace ADB_Connect
             if (result.exitCode != 0 || !(result.stdout.Contains("connected to", StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException((result.stdout + "\n" + result.stderr).Trim());
             _connectedSerial = endpoint;
-            _allPackagesList.Clear(); ApplyFilter();
+            _selectedApps.Clear(); _appVersions.Clear(); _allPackagesList.Clear(); ApplyFilter();
             await RefreshScrcpyDevicesAsync();
             if (!_isConnected) throw new InvalidOperationException("Connection requested, but the device is not online/authorized.");
             txtIp.Clear();
@@ -661,7 +668,7 @@ namespace ADB_Connect
             if (!EnsureConnected()) return;
             var result = await RunAdbAsync("reboot ".Trim());
             if (result.exitCode != 0) throw new InvalidOperationException(result.stderr);
-            _isConnected = false;
+            _isConnected = SerialMode && _serialSession is { IsRunning: true };
             _rebootRequested = true;
             await StopLogAsync();
             AppendLog("Reboot  requested. Refresh devices after boot completes.", Color.Orange);
@@ -676,6 +683,7 @@ namespace ADB_Connect
             if (!EnsureConnected()) return;
             using var dialog = new OpenFileDialog { Title = "Select APK to install", Filter = "APK files (*.apk)|*.apk", CheckFileExists = true };
             if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            if (SerialMode) { await InstallSerialApkAsync(dialog.FileName); return; }
             pbLoading.Visible = true;
             try
             {
@@ -683,6 +691,7 @@ namespace ADB_Connect
                 if (!CommandRules.Succeeded("install", r.exitCode, r.stdout, r.stderr))
                     throw new InvalidOperationException($"Installation failed.\n{r.stdout}\n{r.stderr}");
                 AppendLog("APK installed successfully.", Color.Green);
+                AppDialog.Show(this, "APK installed successfully.", "Install APK", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 await packageListUpdate();
             }
             finally { pbLoading.Visible = false; }
@@ -744,7 +753,7 @@ namespace ADB_Connect
             if (!EnsureConnected()) return;
             var result = await RunAdbAsync("reboot recovery".Trim());
             if (result.exitCode != 0) throw new InvalidOperationException(result.stderr);
-            _isConnected = false;
+            _isConnected = SerialMode && _serialSession is { IsRunning: true };
             _rebootRequested = true;
             await StopLogAsync();
             AppendLog("Reboot recovery requested. Refresh devices after boot completes.", Color.Orange);
@@ -759,7 +768,7 @@ namespace ADB_Connect
             if (!EnsureConnected()) return;
             var result = await RunAdbAsync("reboot bootloader".Trim());
             if (result.exitCode != 0) throw new InvalidOperationException(result.stderr);
-            _isConnected = false;
+            _isConnected = SerialMode && _serialSession is { IsRunning: true };
             _rebootRequested = true;
             await StopLogAsync();
             AppendLog("Reboot bootloader requested. Refresh devices after boot completes.", Color.Orange);
@@ -774,7 +783,7 @@ namespace ADB_Connect
             if (!EnsureConnected()) return;
             var result = await RunAdbAsync("reboot fastboot".Trim());
             if (result.exitCode != 0) throw new InvalidOperationException(result.stderr);
-            _isConnected = false;
+            _isConnected = SerialMode && _serialSession is { IsRunning: true };
             _rebootRequested = true;
             await StopLogAsync();
             AppendLog("Reboot fastboot requested. Refresh devices after boot completes.", Color.Orange);
@@ -956,7 +965,8 @@ namespace ADB_Connect
         {
             await RunUiOperationAsync(async () =>
             {
-            if (!EnsureConnected() || _logSession is { IsRunning: true }) return;
+            if (!EnsureConnected() || _logSession is { IsRunning: true } || SerialLogRunning) return;
+            if (SerialMode) { await StartSerialLogAsync(); return; }
             string package = txtPackageFilter.Text.Trim();
             string pid = package.Length > 0 ? await GetPidByPackageNameAsync(package) : "";
             if (package.Length > 0 && pid.Length == 0) throw new InvalidOperationException("The requested package is not running.");
@@ -1029,7 +1039,7 @@ namespace ADB_Connect
         //Clear log button change action
         private void btnClearLog_Click(object sender, EventArgs e)
         {
-            _logQueue.Clear();
+            _logQueue.Clear(); _serialLogDisplay.Clear();
             _logSession?.ClearDisplay();
             rtbLog.Clear();
         }
@@ -1183,4 +1193,8 @@ namespace ADB_Connect
         }
     }
 }
+
+
+
+
 

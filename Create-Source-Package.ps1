@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.8.0', [switch]$SkipArchive)
+param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.10.1', [switch]$SkipArchive)
 $ErrorActionPreference = 'Stop'
 $release = Join-Path $PSScriptRoot "release\v$Version"
 $stage = Join-Path $release 'Source'
@@ -36,4 +36,6 @@ $zip = Join-Path $release "ADB-Connect-$Version-Source.zip"
 if (Test-Path -LiteralPath $zip) { throw "Source archive already exists: $zip" }
 [IO.Compression.ZipFile]::CreateFromDirectory($stage, $zip)
 Write-Host "Source files staged: $($files.Count + 1). ZIP: $zip"
+
+
 

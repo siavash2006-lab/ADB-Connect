@@ -30,6 +30,8 @@ namespace ADB_Connect
         private bool _switchingToCompatibility;
         private bool _manualStopRequested;
         private bool _disposed;
+        private Size? _currentVideoSize;
+        internal Size? CurrentVideoSize { get { lock (_sync) return _currentVideoSize; } }
 
         public event Action<int,int>? VideoSizeChanged;
         public event Action<string>? StatusChanged;
@@ -257,32 +259,7 @@ namespace ADB_Connect
                     executablePath);
             }
 
-            var psi = new ProcessStartInfo
-            {
-                FileName = executablePath,
-                WorkingDirectory = Path.GetDirectoryName(executablePath)!,
-                UseShellExecute = false,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.UTF8,
-                StandardErrorEncoding = Encoding.UTF8
-            };
-
-            psi.Environment["ADB"] = AdbRunner.AdbPath;
-            psi.ArgumentList.Add("--serial");
-            psi.ArgumentList.Add(options.Serial);
-            psi.ArgumentList.Add("--window-title");
-            psi.ArgumentList.Add($"ADB Connect - {options.Serial}");
-
-            if (options.MaxSize is > 0)
-            {
-                psi.ArgumentList.Add("--max-size");
-                psi.ArgumentList.Add(options.MaxSize.Value.ToString());
-            }
-
-            if (!options.EnableAudio)
-                psi.ArgumentList.Add("--no-audio");
+            var psi = CreateStartInfo(executablePath, options.Serial, options.MaxSize, options.EnableAudio, runtime == RuntimeKind.Primary);
 
             var process = new Process
             {
@@ -295,6 +272,7 @@ namespace ADB_Connect
             process.Exited += OnProcessExited;
 
             _process = process;
+            _currentVideoSize = null;
             try
             {
                 if (!process.Start())
@@ -311,6 +289,42 @@ namespace ADB_Connect
             }
         }
 
+        internal static ProcessStartInfo CreateStartInfo(string executablePath, string serial, int? maxSize, bool enableAudio, bool primary)
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = executablePath,
+                WorkingDirectory = Path.GetDirectoryName(executablePath)!,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8
+            };
+
+            psi.Environment["ADB"] = AdbRunner.AdbPath;
+            psi.ArgumentList.Add("--serial");
+            psi.ArgumentList.Add(serial);
+            psi.ArgumentList.Add("--window-title");
+            psi.ArgumentList.Add($"ADB Connect - {serial}");
+
+            if (maxSize is > 0)
+            {
+                psi.ArgumentList.Add("--max-size");
+                psi.ArgumentList.Add(maxSize.Value.ToString());
+            }
+
+            if (!enableAudio)
+                psi.ArgumentList.Add("--no-audio");
+            // scrcpy 5.1 defaults to GPU decoding. Its D3D11VA texture log reports
+            // padded GPU surface dimensions, not necessarily the actual video frame.
+            // Software decoding preserves exact Texture: WxH metadata for active-area
+            // Windows screenshots/recordings, as in the older compatibility runtime.
+            if (primary) psi.ArgumentList.Add("--hwdec=disabled");
+            return psi;
+        }
+
         private void HandleOutput(Process process, RuntimeKind runtime, string? line)
         {
             if (string.IsNullOrWhiteSpace(line))
@@ -321,7 +335,11 @@ namespace ADB_Connect
             if (!TryParseTextureSize(line, out int width, out int height))
                 return;
 
-            lock (_sync) { if (!ReferenceEquals(_process, process)) return; }
+            lock (_sync)
+            {
+                if (!ReferenceEquals(_process, process)) return;
+                _currentVideoSize = new Size(width, height);
+            }
             VideoSizeChanged?.Invoke(width,height);
             if (runtime != RuntimeKind.Primary) return;
             LaunchOptions? options;
@@ -418,7 +436,7 @@ namespace ADB_Connect
             Match match = TextureSizeRegex().Match(line);
             if (match.Success &&
                 int.TryParse(match.Groups[1].Value, out width) &&
-                int.TryParse(match.Groups[2].Value, out height))
+                int.TryParse(match.Groups[2].Value, out height) && width > 0 && height > 0)
             {
                 return true;
             }
@@ -550,7 +568,7 @@ namespace ADB_Connect
         [GeneratedRegex(@"Texture:\s*(\d+)x(\d+)", RegexOptions.IgnoreCase)]
         private static partial Regex TextureSizeRegex();
 
-        [GeneratedRegex(@"--display-id=0\s+\((\d+)x(\d+)\)", RegexOptions.IgnoreCase)]
+        [GeneratedRegex(@"--display-id=0\s+\((\d+)x(\d+)(?=[\s,)])", RegexOptions.IgnoreCase)]
         private static partial Regex PrimaryDisplaySizeRegex();
     }
 }

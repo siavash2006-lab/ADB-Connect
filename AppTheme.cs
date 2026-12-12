@@ -96,9 +96,19 @@ internal static class AppTheme
         if (root is Button button) StyleButton(button);
         if (root is TextBoxBase text) { text.BackColor = Dark ? Background : Color.White; text.ForeColor = Text; text.BorderStyle = BorderStyle.FixedSingle; }
         if (root is ComboBox combo) combo.FlatStyle = FlatStyle.Flat;
+        if (root is DataGridView table)
+        {
+            table.EnableHeadersVisualStyles = false; table.BorderStyle = BorderStyle.None;
+            table.BackgroundColor = Background; table.GridColor = SoftBorder;
+            table.DefaultCellStyle.BackColor = Surface; table.DefaultCellStyle.ForeColor = Text;
+            table.DefaultCellStyle.SelectionBackColor = SelectedSurface; table.DefaultCellStyle.SelectionForeColor = Text;
+            table.ColumnHeadersDefaultCellStyle.BackColor = Background; table.ColumnHeadersDefaultCellStyle.ForeColor = Text;
+            table.ColumnHeadersDefaultCellStyle.SelectionBackColor = Background;
+        }
         if (root is LinkLabel link) link.LinkColor = Dark ? Color.Turquoise : Accent;
         if (root is ToolStrip strip)
         { strip.Renderer = new ToolStripProfessionalRenderer(new ThemeColors()); foreach (ToolStripItem item in strip.Items) { item.ForeColor = Text; item.BackColor = Surface; } }
+        if (root is ToolStripDropDownMenu menu) { menu.ShowImageMargin = false; menu.ShowCheckMargin = false; }
         if (root is TextBoxBase or ListBox or ScrollableControl) ApplyScrollTheme(root);
         if (root is Form form && form.IsHandleCreated) { int dark = Dark ? 1 : 0; _ = DwmSetWindowAttribute(form.Handle,20,ref dark,sizeof(int)); }
     }
@@ -136,6 +146,12 @@ internal static class AppTheme
         public override Color ButtonSelectedGradientBegin=>Border;
         public override Color ButtonSelectedGradientEnd=>Border;
         public override Color ToolStripBorder=>Border;
+        public override Color ToolStripDropDownBackground=>Surface;
+        public override Color ImageMarginGradientBegin=>Surface;
+        public override Color ImageMarginGradientMiddle=>Surface;
+        public override Color ImageMarginGradientEnd=>Surface;
+        public override Color MenuBorder=>Border;
+        public override Color MenuItemSelected=>SelectedSurface;
     }
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
 }

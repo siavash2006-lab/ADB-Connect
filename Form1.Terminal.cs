@@ -51,6 +51,7 @@ public partial class Form1
     }
     private void StartTerminal(string input)
     {
+        if (SerialMode) { SendSerialInput(input + _serialSettings.NewLine); return; }
         if(_terminalCancellation!=null||_closing||_operationCts!=null||_handlingUpdate){TerminalText("Finish the current operation first.\r\n");_terminalOutput.BeginInput();return;}
         if(!_isConnected||string.IsNullOrEmpty(_connectedSerial)){TerminalText("Select a connected device first.\r\n");_terminalOutput.BeginInput();return;}
         input=input.Trim();if(input.Length==0){_terminalOutput.BeginInput();return;}
@@ -96,4 +97,5 @@ public partial class Form1
         }
     }
 }
+
 

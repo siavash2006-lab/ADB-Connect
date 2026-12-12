@@ -67,10 +67,10 @@ public partial class Form1
     {
         using var cts = new CancellationTokenSource();
         _operationCts = cts;
-        _operationSerial = _connectedSerial;
+        _operationSerial = _connectedSerial; _operationViaSerial = SerialMode;
         _rebootRequested = false;
         UpdateUiByConnectionState();
-        try { await operation(); }
+        try { if (SerialMode && !_temperatureTask.IsCompleted) await _temperatureTask; await operation(); }
         catch (OperationCanceledException) { AppendLog("Operation canceled. Completed device changes are not undone.", Color.Orange); }
         catch (Exception ex)
         {
@@ -80,7 +80,7 @@ public partial class Form1
         finally
         {
             // Revalidate only the same selected device; never switch to another online device.
-            if (!_closing && !_rebootRequested && _connectedSerial is { } serial)
+            if (!_closing && !_rebootRequested && !_operationViaSerial && _connectedSerial is { } serial)
             {
                 try
                 {
@@ -103,16 +103,17 @@ public partial class Form1
 
     private async Task<(int exitCode, string stdout, string stderr)> RunDeviceAsync(IEnumerable<string> args, int timeoutMs = 20000)
     {
+        if ((_operationCts != null && _operationViaSerial) || SerialMode) return await RunSerialDeviceAsync(args.ToArray(), timeoutMs);
         string serial = _operationSerial ?? _connectedSerial ?? throw new InvalidOperationException("Select a device first.");
         var result = await AdbRunner.RunArgumentsAsync(new[] { "-s", serial }.Concat(args), timeoutMs, OperationToken);
         OperationToken.ThrowIfCancellationRequested();
         return result;
     }
 
-    private async Task RunPackageOperationAsync(string operation)
+    private async Task RunPackageOperationAsync(string operation, string[]? requested = null)
     {
         if (!EnsureConnected()) return;
-        var packages = checkedListBox1.CheckedItems.Cast<string>().ToArray();
+        var packages = requested ?? _selectedApps.ToArray();
         if (packages.Length == 0) throw new InvalidOperationException("Select at least one package.");
         if (packages.Any(p => !CommandRules.IsPackageName(p))) throw new InvalidOperationException("Invalid package name.");
         var results = new List<string>();
@@ -126,7 +127,9 @@ public partial class Form1
                 "stop" => new[] { "shell", "am", "force-stop", package },
                 _ => throw new ArgumentException("Unknown package operation.")
             };
-            var r = await RunDeviceAsync(args);
+            var r = SerialMode
+                ? await RunSerialPackageOperationAsync(operation, package)
+                : await RunDeviceAsync(args);
             bool success = CommandRules.Succeeded(operation, r.exitCode, r.stdout, r.stderr);
             string detail = success ? "Succeeded" : $"Failed (exit {r.exitCode}): {(r.stdout + " " + r.stderr).Trim()}";
             if (operation == "uninstall" && success)
@@ -149,7 +152,11 @@ public partial class Form1
             results.Add($"{package}: {detail}");
             AppendLog($"{operation} — {package}: {detail}", success ? Color.Green : Color.Red);
         }
-        if (operation == "uninstall") await packageListUpdate();
+        if (operation == "uninstall")
+        {
+            try { await packageListUpdate(); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { results.Add("Application-list refresh failed: " + ex.Message); }
+        }
         AppDialog.Show(this, string.Join(Environment.NewLine, results), $"{operation} results — {_operationSerial}");
     }
 
@@ -181,6 +188,7 @@ public partial class Form1
 
     private async Task StopLogAsync()
     {
+        await StopSerialLogAsync();
         if (_logSession is { } session) await session.StopAsync();
         if (!_closing) { FlushLogToRtb(); UpdateUiByConnectionState(); }
     }
@@ -211,4 +219,8 @@ public partial class Form1
         finally { _allowClose = true; Close(); }
     }
 }
+
+
+
+
 

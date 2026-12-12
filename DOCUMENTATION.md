@@ -1,10 +1,14 @@
 # Documentation / مستندات
 
-English and Persian versions are provided below. Historical assessments and fix notes describe their original point in time; the current 1.8.0 release adds serial COM sessions and a detachable Terminal window.
+English and Persian versions are provided below. Historical assessments and fix notes describe their original point in time; the current 1.10.1 release fixes telemetry layout/polling and TV Control capture following the 1.10.0 feature update.
 
 | Topic | English | فارسی |
 | --- | --- | --- |
-| Serial terminal 1.8.0 | [English](SERIAL-TERMINAL-EN.md) | [فارسی](SERIAL-TERMINAL-FA.md) |
+| Release 1.10.1 | [English](RELEASE-NOTES-1.10.1.md) | [فارسی](RELEASE-NOTES-1.10.1-FA.md) |
+| Release 1.10.0 | [English](RELEASE-NOTES-1.10.0.md) | [فارسی](RELEASE-NOTES-1.10.0-FA.md) |
+| Files, apps and telemetry | [English](UPDATE-1.10.0-EN.md) | [فارسی](UPDATE-1.10.0-FA.md) |
+| Serial connection and device actions | [English](SERIAL-TERMINAL-EN.md) | [فارسی](SERIAL-TERMINAL-FA.md) |
+| Release 1.9.0 | [English](RELEASE-NOTES-1.9.0.md) | [فارسی](RELEASE-NOTES-1.9.0-FA.md) |
 | Release 1.8.0 | [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.8.0-FA.md) |
 | Update behavior | [English](UPDATE-1.6.7-EN.md) | [فارسی](UPDATE-1.6.7-FA.md) |
 | 1.7.0 feature guide | [English](UPDATE-1.7.0-EN.md) | [فارسی](UPDATE-1.7.0-FA.md) |
@@ -22,4 +26,5 @@ English and Persian versions are provided below. Historical assessments and fix 
 | GitHub browser upload | [English](GITHUB-UPLOAD-EN.md) | [فارسی](GITHUB-UPLOAD-FA.md) |
 
 Existing English references: [README](README.md), [changelog](CHANGELOG-1.6.5.md), [validation](VALIDATION-1.6.5.md), [scrcpy integration](SCRCPY_INTEGRATION.md), [signing](SIGNING.md), [third-party notices](THIRD_PARTY_NOTICES.md).
+
 

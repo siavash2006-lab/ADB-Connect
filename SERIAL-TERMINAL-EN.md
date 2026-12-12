@@ -1,18 +1,15 @@
-# Serial terminal
-1. Open Terminal and choose Serial. Use your existing serial adapter and its Windows driver.
-2. Select the COM port, click Refresh if needed, and enter the baud rate used by the device. Match the working SecureCRT settings.
-3. Open Settings to set 8N1 or the device-specific framing, flow control, DTR/RTS, Enter, Backspace and encoding. Enter a profile name and Save. Saved profiles are selectable in the Profile list.
-4. Optionally select Record RX log before connecting and choose a NEW log filename. Logging captures received bytes, including terminal escape sequences, without timestamps or outgoing keystrokes. A .log file may contain private console output. An existing file is never overwritten.
-5. Connect. Type directly in the console; keys are sent immediately. Ctrl+C is sent unless text is selected, in which case it copies. Ctrl+V/right-click Paste sends clipboard text; multi-line text is confirmed before sending. Maximum paste: 8192 characters.
-6. Local Echo should normally be off when the device echoes typing. Enable it only if required. Enter can send CR, LF or CRLF; Backspace can send DEL or BS.
-7. Pause display stops repainting while reception and optional logging continue. The live display retains at most 1000 lines; raw logging is independent. Clear clears the displayed history, not the log file. Save output exports the bounded rendered text; it is not the raw session archive. Find searches the displayed text.
-8. Click the diagonal arrow to detach the workspace. Resize, maximize or move to another monitor. The return arrow or window Close docks the same console and connection. Disconnect closes the serial port. Main application exit confirms an active session.
-9. If the port is busy, disconnect it in SecureCRT or other software first. If output is unreadable, verify baud/framing/encoding. If Enter or Backspace behaves incorrectly, change its setting while disconnected.
+# Serial connection and device actions
+1. At the top of the main window select Serial (COM). Choose COM, baud and a saved profile; Settings configures framing, flow control, DTR/RTS, encoding and Enter/Backspace.
+2. Connect. Open Terminal, log in manually if required, finish any foreground program and return to the Android Shell prompt. Device actions require a POSIX-compatible Shell with the necessary permissions. Read-only boot logs and bootloader consoles do not guarantee Android operations.
+3. Terminal offers Shell only in Serial mode. Network mode offers Shell and ADB. Serial connection settings stay in the main window even when Terminal is detached. Close on the detached window returns the same workspace without disconnecting.
+4. Properties, App Management, log capture and power/boot-mode requests use the active connection. Compatible methods are tried after confirmed failures/empty property results. No ADB fallback targets another device. No automatic root or login is attempted.
+5. Complete partially typed Terminal text with Enter, or cancel with Ctrl+C, before GUI device actions. Do not run GUI actions while a foreground Terminal program is waiting for input. Automated actions temporarily reserve the serial channel. Ctrl+C stops owned Logcat or cancels an APK transfer.
+6. If a command does not confirm completion, follow the message: return to the Shell prompt and reconnect. A reboot request without completion is unconfirmed; no further reboot variant is sent automatically.
+7. Start Log writes Logcat into the application Logs folder. Keyword filters affect display, not the stored file. A package filter selects its current PID, which must be readable; restarting an app can change its PID. Stop Log finalizes the file. Record RX log in connection controls is a separate optional raw serial archive including boot output and wire-level data.
+8. Install opens an APK, tests available transfer helpers without creating staging files, and estimates duration from size, serial framing and measured sample latency. Declining confirmation sends no APK payload. Accepting transfers blocks into a unique /data/local/tmp/adbconnect-GUID directory, decodes and checks SHA-256 before installing for user 0. Required helpers: base64 decode, SHA-256, writable staging directory and Android Package Manager.
+9. Only operation-owned payload.b64, payload.apk and their empty directory are removed. Cancellation/failure attempts cleanup when the Shell is synchronized; otherwise the exact path is reported. The original PC file is never deleted. Check Device Logs if cleanup cannot be confirmed.
+10. Disconnect before changing Network/Serial. The app does not independently identify an Android serial Shell from a bootloader console.
 
-Only one serial session is supported. ADB tools in other tabs can still be used while serial is connected. Serial settings are locked until disconnect. Switching terminal mode is blocked while a session/ADB command is active. No serial commands or baud probes are sent automatically. DTR/RTS may affect attached hardware; use the known working configuration.
+Since 1.10.0, CPU temperature, CPU/RAM usage, installed app versions, APK export and file upload support both Network and Serial. See [the current feature guide](UPDATE-1.10.0-EN.md) for permissions, telemetry scheduling and transfer details.
 
-Profiles: %LOCALAPPDATA%/ADB Connect/serial-profiles.json
-Window bounds: %LOCALAPPDATA%/ADB Connect/terminal-window.json
-No passwords or keystroke history are stored by the serial profile system.
-
-ANSI support is deliberately limited to common text/color/cursor operations. No alternate screen, full-screen editor, scroll-region emulation, device-response negotiation, serial file transfer or automatic command scripting is claimed.
+Live video, screenshots/recording of the mirrored window and ZIP bugreport use ADB. COM does not implement the Fastboot protocol. ANSI support remains a limited text/color/cursor subset.

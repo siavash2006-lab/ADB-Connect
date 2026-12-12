@@ -12,14 +12,21 @@ It integrates scrcpy for interactive screen mirroring and remote control.
 
 - Repository: <https://github.com/siavash2006-lab/ADB-Connect>
 - Project website: <https://spadra.ir>
-- Current version: **1.8.0**
+- Current version: **1.10.1**
 
 Spadra is the personal project name used by the owner of ADB Connect. It is not
 presented as a registered company or separate legal entity.
 
-Release notes: [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.8.0-FA.md).
+Release notes: [English](RELEASE-NOTES-1.10.1.md) | [فارسی](RELEASE-NOTES-1.10.1-FA.md).
 
 ## Features
+
+- CPU temperature plus CPU/RAM analog indicators over network or idle confirmed serial Shell.
+- App table with package/version columns, per-row menu and opt-in batch selection.
+- Verified APK/split-APK export and device-folder file upload over both transports.
+
+- Global Network/Serial connection selection; serial Properties, app management, Logcat and boot-mode requests with capability-dependent fallbacks.
+- Confirmed serial APK transfer with time estimate, SHA-256 verification and owned temporary-file cleanup.
 
 - Interactive serial COM terminal with saved profiles, configurable line endings and raw RX logging.
 - Detachable, resizable Terminal window; closing it returns the same session to the main tab.
@@ -27,7 +34,7 @@ Release notes: [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.
 
 - TV video recording (Record / Save), active-image screenshots and remembered screenshot folder.
 - Inline Terminal commands with history and live output.
-- Per-device CPU temperature discovery and five-second sampling when supported.
+- Per-device CPU temperature discovery and one-second sampling when supported.
 
 - Compact interface with a single sun/moon theme toggle. The initial theme follows Windows; manual choices are saved.
 - Connect to Android devices over TCP/IP.
@@ -35,7 +42,7 @@ Release notes: [English](RELEASE-NOTES-1.8.0.md) | [فارسی](RELEASE-NOTES-1.
 - Check GitHub for updates; confirm verified downloads and replacement in the current folder with automatic restart.
 - Discover online, offline and unauthorized ADB devices.
 - Select one active device globally for all supported operations.
-- Read properties inline, with Copy and optional Save actions.
+- Read properties inline, with Clear, Copy and optional Save actions.
 - Install APK files and list, start, stop or uninstall packages.
 - Capture and export Logcat output.
 - Generate and save Android bug reports.
@@ -67,10 +74,10 @@ archives are published beside the binary assets.
 - Visual Studio with the .NET desktop development workload
 - .NET 10 SDK
 - Android SDK Platform-Tools
-- scrcpy 4.0 Windows runtime for primary operation
+- scrcpy 5.1 Windows runtime for primary operation
 - scrcpy 3.3.4 Windows runtime for compatibility fallback
 - Inno Setup 6 or 7 for installers
-- Windows SDK and a trusted Authenticode certificate for public releases
+- Windows SDK and a trusted Authenticode certificate for optional signed releases
 
 ## Dependency layout
 
@@ -86,11 +93,11 @@ platform-tools/
 
 scrcpy/
     win-x64/
-        ...complete scrcpy 4.0 Windows runtime...
+        ...complete scrcpy 5.1 Windows runtime...
         compat/
             ...complete scrcpy 3.3.4 Windows runtime...
     win-x86/
-        ...complete scrcpy 4.0 Windows runtime...
+        ...complete scrcpy 5.1 Windows runtime...
         compat/
             ...complete scrcpy 3.3.4 Windows runtime...
 ```
@@ -102,6 +109,11 @@ Copy the complete scrcpy runtime contents, not only `scrcpy.exe`. The publish
 scripts intentionally include only the required Platform-Tools files and verify
 that `NOTICE.txt` is present.
 
+For the prepared 1.10.1 packages, both architectures use stable ADB 37.0.1 instead
+of the canary ADB bundled in scrcpy 5.1. Google's advertised stable 37.0.3 SDK
+download returned HTTP 404 during preparation. See the [runtime provenance](LICENSES/TOOL-RUNTIMES-1.10.0.md)
+and [feature guide](UPDATE-1.10.1-EN.md) for the exact dependencies and connection requirements.
+
 ## Build and publish
 
 Open `ADB Connect.csproj` in Visual Studio for development. For release output,
@@ -112,7 +124,7 @@ Publish-x64.cmd
 Publish-x86.cmd
 ```
 
-The scripts create self-contained outputs under `publish/v1.8.0/x64` and `publish/v1.8.0/x86`,
+The scripts create self-contained outputs under `publish/v1.10.1/x64` and `publish/v1.10.1/x86`,
 copy the license files for the installed .NET version and fail if a required
 runtime or notice file is missing.
 
@@ -132,7 +144,7 @@ After publishing:
 
 The final script creates x64/x86 portable ZIPs, copies the signed installers,
 downloads and verifies the corresponding FFmpeg sources, and generates
-`SHA256SUMS.txt` under `release/v1.8.0`.
+`SHA256SUMS.txt` under `release/v1.10.1`.
 
 Application source can use GitHub's automatic release-tag ZIP/TAR.GZ. A separate curated source archive is optional: pass -IncludeSourceArchive when packaging, or run Create-Source-Package.ps1 explicitly.
 
@@ -171,5 +183,10 @@ by Google, Genymobile or Microsoft.
 
 ## Validation
 
-See [1.8.0 validation](VALIDATION-1.8.0.md), [release notes](RELEASE-NOTES-1.8.0.md) and the historical [1.6.5 changelog](CHANGELOG-1.6.5.md) and [Persian test guide](TEST-1.6.5-FA.md). Run `dotnet run --project tests/RegressionTests.csproj` for local regression checks without Android devices. Raw Logcat files are saved under `%LOCALAPPDATA%\ADB Connect\Logs`; Keyword filtering affects display only. Package filtering limits capture to the PID selected at Start. Clear View does not erase the device buffer. Local `Build-Installers.ps1` builds are unsigned unless `-RequireSigned` and `-SignCommand` are supplied.
+See [1.10.1 validation](VALIDATION-1.10.1.md), [release notes](RELEASE-NOTES-1.10.1.md) and the historical [1.6.5 changelog](CHANGELOG-1.6.5.md) and [Persian test guide](TEST-1.6.5-FA.md). Run `dotnet run --project tests/RegressionTests.csproj` for local regression checks without Android devices. Raw Logcat files are saved under `%LOCALAPPDATA%\ADB Connect\Logs`; Keyword filtering affects display only. Package filtering limits capture to the PID selected at Start. Clear View does not erase the device buffer. Local `Build-Installers.ps1` builds are unsigned unless `-RequireSigned` and `-SignCommand` are supplied.
+
+
+
+
+
 

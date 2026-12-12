@@ -9,10 +9,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>img\icon.ico</ApplicationIcon>
     <RuntimeIdentifiers>win-x86;win-x64</RuntimeIdentifiers>
-    <Version>1.8.0</Version>
-    <FileVersion>1.8.0.0</FileVersion>
-    <AssemblyVersion>1.8.0.0</AssemblyVersion>
-    <InformationalVersion>1.8.0</InformationalVersion>
+    <Version>1.10.1</Version>
+    <FileVersion>1.10.1.0</FileVersion>
+    <AssemblyVersion>1.10.1.0</AssemblyVersion>
+    <InformationalVersion>1.10.1</InformationalVersion>
     <Product>ADB Connect</Product>
     <Company>Spadra</Company>
     <Authors>Spadra</Authors>
@@ -65,4 +65,6 @@
   </ItemGroup>
 
 </Project>
+
+
 
